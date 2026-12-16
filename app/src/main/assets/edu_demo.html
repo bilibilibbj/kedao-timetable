@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>示例教务系统 · 学生课表查询</title>
+    <style>
+        :root {
+            --teal: #0b5d57;
+            --teal-soft: #e1f2ed;
+            --ink: #1c2e2a;
+            --muted: #687b76;
+            --line: #d8e5e0;
+            --paper: #ffffff;
+            --bg: #f2f7f4;
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .topbar {
+            background: linear-gradient(135deg, #084a45, #0f766c);
+            color: #f7fffc;
+            padding: 16px 18px;
+        }
+        .topbar .brand {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+        .topbar .crumb {
+            margin-top: 4px;
+            font-size: 12px;
+            color: rgba(247, 255, 252, 0.72);
+        }
+        .wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 16px 14px 28px;
+        }
+        .notice {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            background: #fff7e6;
+            border: 1px solid #f2dfb3;
+            color: #654719;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 12px;
+            margin-bottom: 14px;
+        }
+        .notice strong { white-space: nowrap; }
+        .card {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(14, 63, 53, 0.06);
+            overflow: hidden;
+        }
+        .card-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 15px 16px 8px;
+        }
+        .card-head h1 {
+            font-size: 18px;
+            margin: 0;
+            font-weight: 700;
+        }
+        .card-head .term {
+            color: var(--muted);
+            font-size: 12px;
+        }
+        .meta {
+            padding: 0 16px 12px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            border-top: 1px solid var(--line);
+        }
+        table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-size: 12px;
+        }
+        th, td {
+            border: 1px solid var(--line);
+            padding: 6px 5px;
+            vertical-align: top;
+            word-break: break-word;
+        }
+        thead th {
+            background: var(--teal-soft);
+            color: #24433c;
+            font-weight: 700;
+            text-align: center;
+            vertical-align: middle;
+            padding: 9px 4px;
+        }
+        tbody th {
+            background: #f8fbfa;
+            color: #24433c;
+            text-align: center;
+            vertical-align: middle;
+            font-weight: 600;
+            font-size: 12px;
+            line-height: 1.35;
+        }
+        tbody th span {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-weight: 400;
+            font-size: 10px;
+        }
+        td { height: 122px; }
+        .course {
+            background: #f2f8ff;
+            border-left: 3px solid #6b97de;
+            border-radius: 8px;
+            padding: 6px 6px 5px 7px;
+            margin-bottom: 6px;
+        }
+        .course:last-child { margin-bottom: 0; }
+        .course .name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #24406f;
+            margin-bottom: 3px;
+        }
+        .course .line {
+            color: #4d6173;
+            font-size: 10px;
+            line-height: 1.45;
+        }
+        .course.green { background: #f0fbf6; border-left-color: #7cc7a8; }
+        .course.green .name { color: #205347; }
+        .course.amber { background: #fffaf0; border-left-color: #e2b866; }
+        .course.amber .name { color: #6d4b14; }
+        .course.rose { background: #fff4f6; border-left-color: #e79aaa; }
+        .course.rose .name { color: #6e2f3a; }
+        .course.violet { background: #f8f3ff; border-left-color: #b49be0; }
+        .course.violet .name { color: #4f3774; }
+        .course.sky { background: #f1fbfd; border-left-color: #8acbd8; }
+        .course.sky .name { color: #275965; }
+        .course.peach { background: #fff7f2; border-left-color: #e7a887; }
+        .course.peach .name { color: #6f3d26; }
+        .footnote {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 11px;
+            text-align: center;
+        }
+        @media (max-width: 640px) {
+            .topbar { padding: 13px 14px; }
+            .topbar .brand { font-size: 17px; }
+            .wrap { padding: 12px 8px 22px; }
+            .card-head { padding: 12px 12px 6px; }
+            .meta { padding: 0 12px 10px; }
+            .table-wrap { -webkit-overflow-scrolling: touch; }
+            .table-wrap::after { content: ""; display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <div class="brand">示例教务系统</div>
+    <div class="crumb">教学服务 / 我的课表 / 学生课表查询</div>
+</div>
+<div class="wrap">
+    <div class="notice">
+        <strong>演示页面</strong>
+        <span>这是课岛内置的本地示例页面，用于体验「识别当前页面」。请保持页面停留在课表结果页后再点击底部按钮；手机上可左右滑动表格查看完整一周。</span>
+    </div>
+    <div class="card">
+        <div class="card-head">
+            <h1>2026—2027 学年第一学期 学生课表</h1>
+            <div class="term">数学与统计学院 · 2024 级 · 示例数据</div>
+        </div>
+        <div class="meta">学号：2024000001 &nbsp;·&nbsp; 姓名：示例同学 &nbsp;·&nbsp; 查询范围：全部周次</div>
+        <div class="table-wrap">
+            <table id="kbgrid_table_0">
+                <thead>
+                <tr>
+                    <th>节次 / 时间</th>
+                    <th>星期一</th>
+                    <th>星期二</th>
+                    <th>星期三</th>
+                    <th>星期四</th>
+                    <th>星期五</th>
+                    <th>星期六</th>
+                    <th>星期日</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <th>第1-2节<span>08:00-09:40</span></th>
+                    <td>
+                        <div class="course">
+                            <div class="name">高等数学A</div>
+                            <div class="line">周次：1-16周</div>
+                            <div class="line">节次：1-2节</div>
+                            <div class="line">地点：教A-101</div>
+                            <div class="line">教师：张明</div>
+                        </div>
+                    </td>
+                    <td></td>
+                    <td>
+                        <div class="course">
+                            <div class="name">高等数学A</div>
+                            <div class="line">周次：1-16周</div>
+                            <div class="line">节次：1-2节</div>
+                            <div class="line">地点：教A-101</div>
+                            <div class="line">教师：张明</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="course sky">
+                            <div class="name">概率论与数理统计</div>
+                            <div class="line">周次：1-16周</div>
+                            <div class="line">节次：1-2节</div>
+                            <div class="line">地点：教A-305</div>
+                            <div class="line">教师：周宁</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="course">
+                            <div class="name">数学分析</div>
+                            <div class="line">周次：1-16周</div>
+                            <div class="line">节次：1-2节</div>
+                            <div class="line">地点：教A-203</div>
+                            <div class="line">教师：李华</div>
+                        </div>
+                    </td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <th>第3-4节<span>10:00-11:40</span></th>
+                    <td></td>
+                    <td>
+                        <div class="course amber">
+                            <div class="name">大学英语</div>
+                            <div class="line">周次：1-16周(单)</div>
+                            <div class="line">节次：3-4节</div>
+                            <div class="line">地点：文科楼B-305</div>
+                            <div class="line">教师：王琳</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="course rose">
+                            <div class="name">中国近现代史纲要</div>
+                            <div class="line">周次：1-16周</div>
+                            <div class="line">节次：3-4节</div>
+                            <div class="line">地点：教B-102</div>
+                            <div class="line">教师：刘芳</div>
+                        </div>
+                    </td>
+                    <td></td>
+                    <td>
+                        <div class="course violet">
+                            <div class="name">程序设计基础</div>
+                            <div class="line">周次：1-16周</div>
+                            <div class="line">节次：3-4节</div>
+                            <div class="line">地点：实验楼C-402</div>
+                            <div class="line">教师：陈晨</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="course green">
+                            <div class="name">创新创业实践</div>
+                            <div class="line">周次：5-16周</div>
+                            <div class="line">节次：3-4节</div>
+                            <div class="line">地点：创客空间</div>
+                            <div class="line">教师：吴桐</div>
+                        </div>
+                    </td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <th>第5-6节<span>14:30-16:10</span></th>
+                    <td>
+                        <div class="course amber">
+                            <div class="name">大学英语</div>
+                            <div class="line">周次：1-16周(单)</div>
+                            <div class="line">节次：5-6节</div>
+                            <div class="line">地点：文科楼B-305</div>
+                            <div class="line">教师：王琳</div>
+                        </div>
+                    </td>
+                    <td></td>
+                    <td></td>
+                    <td>
+                        <div class="course peach">
+                            <div class="name">马克思主义基本原理</div>
+                            <div class="line">周次：1-16周</div>
+                            <div class="line">节次：5-6节</div>
+                            <div class="line">地点：教B-201</div>
+                            <div class="line">教师：孙浩</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="course peach">
+                            <div class="name">创新创业实践</div>
+                            <div class="line">周次：5-16周</div>
+                            <div class="line">节次：5-6节</div>
+                            <div class="line">地点：创客空间</div>
+                            <div class="line">教师：吴桐</div>
+                        </div>
+                    </td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <th>第7-8节<span>16:25-18:05</span></th>
+                    <td></td>
+                    <td>
+                        <div class="course green">
+                            <div class="name">大学体育</div>
+                            <div class="line">周次：1-16周</div>
+                            <div class="line">节次：7-8节</div>
+                            <div class="line">地点：田径场</div>
+                            <div class="line">教师：赵强</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="course violet">
+                            <div class="name">程序设计基础实验</div>
+                            <div class="line">周次：2-16周</div>
+                            <div class="line">节次：7-8节</div>
+                            <div class="line">地点：实验楼C-402</div>
+                            <div class="line">教师：陈晨</div>
+                        </div>
+                    </td>
+                    <td></td>
+                    <td>
+                        <div class="course violet">
+                            <div class="name">程序设计基础实验</div>
+                            <div class="line">周次：2-16周</div>
+                            <div class="line">节次：7-8节</div>
+                            <div class="line">地点：实验楼C-402</div>
+                            <div class="line">教师：陈晨</div>
+                        </div>
+                    </td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <th>第9-10节<span>19:30-21:05</span></th>
+                    <td>
+                        <div class="course violet">
+                            <div class="name">程序设计基础</div>
+                            <div class="line">周次：1-16周</div>
+                            <div class="line">节次：9-10节</div>
+                            <div class="line">地点：实验楼C-402</div>
+                            <div class="line">教师：陈晨</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="course green">
+                            <div class="name">心理健康教育</div>
+                            <div class="line">周次：3-16周</div>
+                            <div class="line">节次：9-10节</div>
+                            <div class="line">地点：教C-105</div>
+                            <div class="line">教师：何静</div>
+                        </div>
+                    </td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <th>第11节<span>21:10-21:55</span></th>
+                    <td></td>
+                    <td></td>
+                    <td>
+                        <div class="course green">
+                            <div class="name">大学体育</div>
+                            <div class="line">周次：1-16周</div>
+                            <div class="line">节次：11节</div>
+                            <div class="line">地点：田径场</div>
+                            <div class="line">教师：赵强</div>
+                        </div>
+                    </td>
+                    <td></td>
+                    <td></td>
+                    <td>
+                        <div class="course amber">
+                            <div class="name">书法鉴赏</div>
+                            <div class="line">周次：1-16周</div>
+                            <div class="line">节次：11节</div>
+                            <div class="line">地点：艺术楼D-201</div>
+                            <div class="line">教师：林溪</div>
+                        </div>
+                    </td>
+                    <td></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="footnote">示例数据 · 仅用于演示课表识别，不代表任何真实教务系统</div>
+</div>
+</body>
+</html>

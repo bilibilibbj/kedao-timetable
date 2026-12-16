@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">课岛</string>
+    <string name="notification_channel_name">上课提醒与状态</string>
+    <string name="notification_channel_description">课前提醒与上课状态；支持时使用 Android Live Updates 展示进度。</string>
+    <string name="notification_channel_agenda_name">日程提醒</string>
+    <string name="notification_channel_agenda_description">手动日程开始前的提醒、开始通知与结束收起。</string>
+</resources>
