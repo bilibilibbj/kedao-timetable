@@ -39,7 +39,7 @@ GitCode 仓库 baibaijun/kedao-timetable
 ├── main、历史标签
 ├── Release v1.8.1（正式版本）
 │   ├── kedao-timetable-1.8.1-release.apk
-│   └── SHA256SUMS.txt
+│   └── SHA256SUMS-1.8.1.txt
 └── Release update-manifest（预发布，固定标签）
     └── latest.json
 ```
@@ -104,13 +104,13 @@ git push gitcode v1.8.1
 在 GitCode 仓库的 Releases 中创建 `v1.8.1`（正式版本，不要勾选预发布），上传：
 
 - `kedao-timetable-1.8.1-release.apk`
-- `SHA256SUMS.txt`
+- `SHA256SUMS-1.8.1.txt`（文件名带版本号：GitHub 会对同名附件的下载 URL 做缓存，替换同名文件后可能仍下载到旧内容）
 
 标题写 `课岛 1.8.1`，说明写本次更新；`latest.json` 中的 `releaseUrl` 和 `apkUrl` 必须与该 Release 的标签/附件完全一致。
 
 ### 4.4 发布 GitHub Release（备用源与镜像）
 
-在 GitHub 仓库创建同名标签 `v1.8.1` 的正式 Release，上传同样的 APK 与 `SHA256SUMS.txt`。GitHub 备用源会读取该 Release 的 `tag_name`、`body`、`html_url` 和第一个 `.apk` 附件。
+在 GitHub 仓库创建同名标签 `v1.8.1` 的正式 Release，上传同样的 APK 与 `SHA256SUMS-1.8.1.txt`。GitHub 备用源会读取该 Release 的 `tag_name`、`body`、`html_url` 和第一个 `.apk` 附件。
 
 ### 4.5 更新 update-manifest
 
@@ -155,7 +155,7 @@ https://gitcode.com/baibaijun/kedao-timetable/releases/download/update-manifest/
 - 每次发布都使用同一把 release keystore；`signing/kedao-release.jks` 和 `keystore.properties` 只保存在本机并做好备份，**绝不提交到 GitCode 或 GitHub**。
 - 不要把 keystore 密码、Base64 keystore 写进源码、`gitcode.properties`、`github.properties`、Release 说明或公开的 Actions 配置。
 - `.gitignore` 已排除签名与构建目录；推送前检查 `git status`。
-- Release 附件由仓库所有者控制。下载后请确认 HTTPS 地址来自 `gitcode.com/baibaijun/kedao-timetable` 或 `github.com/bilibilibbj/kedao-timetable`；可用 `SHA256SUMS.txt` 手动核对。
+- Release 附件由仓库所有者控制。下载后请确认 HTTPS 地址来自 `gitcode.com/baibaijun/kedao-timetable` 或 `github.com/bilibilibbj/kedao-timetable`；可用 `SHA256SUMS-1.8.1.txt` 手动核对。
 - 检查更新不下载校验签名、不自动安装；最终安装由 Android 系统校验 APK 签名。
 
 ## 8. 常见问题
