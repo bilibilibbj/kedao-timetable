@@ -14,37 +14,37 @@
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/02-timetable.png" width="250" alt="周课表"><br/>周课表</td>
-    <td align="center"><img src="docs/screenshots/04-today.png" width="250" alt="今日与下一节"><br/>今日与下一节</td>
-    <td align="center"><img src="docs/screenshots/05-course-detail.png" width="250" alt="课程详情"><br/>课程详情</td>
+    <td align="center"><img src="docs/screenshots/02-timetable.png?v=20261217" width="250" alt="周课表"><br/>周课表</td>
+    <td align="center"><img src="docs/screenshots/04-today.png?v=20261217" width="250" alt="今日与下一节"><br/>今日与下一节</td>
+    <td align="center"><img src="docs/screenshots/05-course-detail.png?v=20261217" width="250" alt="课程详情"><br/>课程详情</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/10-edu-review.png" width="250" alt="教务识别结果"><br/>教务系统导入 · 核对</td>
-    <td align="center"><img src="docs/screenshots/11-ocr-review.png" width="250" alt="图片识别结果"><br/>图片识别 · 核对</td>
-    <td align="center"><img src="docs/screenshots/07-import-hub.png" width="250" alt="导入方式"><br/>三种导入方式</td>
+    <td align="center"><img src="docs/screenshots/10-edu-review.png?v=20261217" width="250" alt="教务识别结果"><br/>教务系统导入 · 核对</td>
+    <td align="center"><img src="docs/screenshots/11-ocr-review.png?v=20261217" width="250" alt="图片识别结果"><br/>图片识别 · 核对</td>
+    <td align="center"><img src="docs/screenshots/07-import-hub.png?v=20261217" width="250" alt="导入方式"><br/>三种导入方式</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/06-settings.png" width="250" alt="设置与学期作息"><br/>设置与学期作息</td>
-    <td align="center"><img src="docs/screenshots/08-notification-diagnostics.png" width="250" alt="通知测试与诊断"><br/>通知测试与诊断</td>
-    <td align="center"><img src="docs/screenshots/09-timetable-dark.png" width="250" alt="深色课表"><br/>深色模式</td>
+    <td align="center"><img src="docs/screenshots/06-settings.png?v=20261217" width="250" alt="设置与学期作息"><br/>设置与学期作息</td>
+    <td align="center"><img src="docs/screenshots/08-notification-diagnostics.png?v=20261217" width="250" alt="通知测试与诊断"><br/>通知测试与诊断</td>
+    <td align="center"><img src="docs/screenshots/09-timetable-dark.png?v=20261217" width="250" alt="深色课表"><br/>深色模式</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/13-period-settings.png" width="250" alt="11 节作息与课程总节数"><br/>11 节作息与课程总节数</td>
-    <td align="center"><img src="docs/screenshots/14-today-agenda.png" width="250" alt="今日日程与课程"><br/>今日手动日程</td>
-    <td align="center"><img src="docs/screenshots/15-reminder-reliability.png" width="250" alt="提醒可靠性"><br/>电池优化与后台守护</td>
+    <td align="center"><img src="docs/screenshots/13-period-settings.png?v=20261217" width="250" alt="11 节作息与课程总节数"><br/>11 节作息与课程总节数</td>
+    <td align="center"><img src="docs/screenshots/14-today-agenda.png?v=20261217" width="250" alt="今日日程与课程"><br/>今日手动日程</td>
+    <td align="center"><img src="docs/screenshots/15-reminder-reliability.png?v=20261217" width="250" alt="提醒可靠性"><br/>电池优化与后台守护</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/20-time-picker.png" width="250" alt="Material 3 时钟时间选择"><br/>时钟/键盘时间选择</td>
-    <td align="center"><img src="docs/screenshots/17-ai-settings.png" width="250" alt="AI 识别设置"><br/>AI 识别设置</td>
-    <td align="center"><img src="docs/screenshots/18-ai-recognition-method.png" width="250" alt="本地 OCR / AI 识别"><br/>本地 OCR / AI 识别</td>
+    <td align="center"><img src="docs/screenshots/20-time-picker.png?v=20261217" width="250" alt="Material 3 时钟时间选择"><br/>时钟/键盘时间选择</td>
+    <td align="center"><img src="docs/screenshots/17-ai-settings.png?v=20261217" width="250" alt="AI 识别设置"><br/>AI 识别设置</td>
+    <td align="center"><img src="docs/screenshots/18-ai-recognition-method.png?v=20261217" width="250" alt="本地 OCR / AI 识别"><br/>本地 OCR / AI 识别</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/21-agenda-reminder.png" width="360" alt="手动日程提醒通知"><br/>手动日程 · 开始前提醒</td>
-    <td align="center"><img src="docs/screenshots/16-add-agenda.png" width="250" alt="添加日程与提醒提示"><br/>添加日程 · 提醒提示</td>
-    <td align="center"><img src="docs/screenshots/22-startup-page-setting.png" width="250" alt="打开后显示页面设置"><br/>打开后显示 · 课表 / 今日</td>
+    <td align="center"><img src="docs/screenshots/21-agenda-reminder.png?v=20261217" width="360" alt="手动日程提醒通知"><br/>手动日程 · 开始前提醒</td>
+    <td align="center"><img src="docs/screenshots/16-add-agenda.png?v=20261217" width="250" alt="添加日程与提醒提示"><br/>添加日程 · 提醒提示</td>
+    <td align="center"><img src="docs/screenshots/22-startup-page-setting.png?v=20261217" width="250" alt="打开后显示页面设置"><br/>打开后显示 · 课表 / 今日</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/23-github-update-source.png" width="250" alt="GitHub 更新源设置"><br/>GitHub 更新源与检查更新</td>
+    <td align="center"><img src="docs/screenshots/23-github-update-source.png?v=20261217" width="250" alt="GitHub 更新源设置"><br/>GitHub 更新源与检查更新</td>
     <td></td>
     <td></td>
   </tr>
@@ -52,11 +52,11 @@
 
 真机上由 Android Live Updates 提升的课程测试通知（仅截取课岛通知卡片，已裁剪掉其他通知）：
 
-<img src="docs/screenshots/12-live-update-notification.png" width="560" alt="Android Live Updates 测试通知">
+<img src="docs/screenshots/12-live-update-notification.png?v=20261217" width="560" alt="Android Live Updates 测试通知">
 
 展开通知会显示任课教师与上课地点（特写；地点未填写时显示「未填写」）：
 
-<img src="docs/screenshots/19-notification-location.png" width="560" alt="通知显示上课地点">
+<img src="docs/screenshots/19-notification-location.png?v=20261217" width="560" alt="通知显示上课地点">
 
 其他截图：[空状态](docs/screenshots/01-empty.png) · [当前时段课表](docs/screenshots/03-timetable-current.png) · [添加日程表单](docs/screenshots/16-add-agenda.png) · [全部截图](docs/screenshots/)。
 
@@ -115,7 +115,7 @@
 
 开始前会按「提前提醒」设置发送日程通知（测试场景）：
 
-<img src="docs/screenshots/21-agenda-reminder.png" width="560" alt="手动日程提醒通知">
+<img src="docs/screenshots/21-agenda-reminder.png?v=20261217" width="560" alt="手动日程提醒通知">
 
 ### 上课提醒
 
