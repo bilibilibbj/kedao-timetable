@@ -120,4 +120,11 @@ class UpdateCheckerTest {
         val noVersion = UpdateChecker.parseGitCodeManifest("""{"tag":"nightly"}""", repo, "1.8.0")
         assertTrue(noVersion is UpdateResult.Error)
     }
+
+    @Test
+    fun `daily foreground update check is due once per calendar day`() {
+        assertTrue(UpdateChecker.isDailyCheckDue(lastCheckDay = 0L, todayEpochDay = 20_000L))
+        assertTrue(UpdateChecker.isDailyCheckDue(lastCheckDay = 19_999L, todayEpochDay = 20_000L))
+        assertTrue(!UpdateChecker.isDailyCheckDue(lastCheckDay = 20_000L, todayEpochDay = 20_000L))
+    }
 }

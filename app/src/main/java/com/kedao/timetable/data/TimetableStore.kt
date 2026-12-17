@@ -69,6 +69,7 @@ class TimetableStore(context: Context) {
             put("startupTab", settings.startupTab.name)
             put("gitcodeRepo", settings.gitcodeRepo)
             put("githubRepo", settings.githubRepo)
+            put("lastUpdateCheckDay", settings.lastUpdateCheckDay)
             put("remindersEnabled", settings.remindersEnabled)
             put("reminderMinutes", settings.reminderMinutes)
             put("liveUpdatesEnabled", settings.liveUpdatesEnabled)
@@ -178,6 +179,7 @@ class TimetableStore(context: Context) {
                     .getOrElse { defaults.startupTab },
                 gitcodeRepo = json.optString("gitcodeRepo", defaults.gitcodeRepo),
                 githubRepo = json.optString("githubRepo", defaults.githubRepo),
+                lastUpdateCheckDay = json.optLong("lastUpdateCheckDay", defaults.lastUpdateCheckDay),
                 remindersEnabled = json.optBoolean("remindersEnabled", defaults.remindersEnabled),
                 reminderMinutes = json.optInt("reminderMinutes", defaults.reminderMinutes).coerceIn(1, 120),
                 liveUpdatesEnabled = json.optBoolean("liveUpdatesEnabled", defaults.liveUpdatesEnabled),

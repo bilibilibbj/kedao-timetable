@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.kedao.timetable.data.AgendaEvent
 import com.kedao.timetable.data.AppSettings
 import com.kedao.timetable.data.Course
@@ -35,7 +36,11 @@ import com.kedao.timetable.parser.TextCourseParser
 import com.kedao.timetable.notify.AgendaEventNotifier
 import com.kedao.timetable.notify.CourseNotifier
 import com.kedao.timetable.notify.ReminderScheduler
+import com.kedao.timetable.update.ReleaseInfo
+import com.kedao.timetable.update.UpdateChecker
+import com.kedao.timetable.update.UpdateResult
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
@@ -75,6 +80,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var mainNavigationRequest by mutableIntStateOf(0)
         private set
+    /** Set only when the daily foreground check finds a newer version. */
+    var autoUpdate by mutableStateOf<ReleaseInfo?>(null)
+        private set
+    /** Incremented when the auto-update prompt asks Settings to open its update flow. */
+    var updateCheckRequest by mutableIntStateOf(0)
+        private set
+    private var dailyUpdateCheckRunning = false
 
     init {
         val snapshot = store.load()
@@ -118,6 +130,68 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun openStartupPage() {
         selectedTab = settings.startupTab.toMainTab()
         mainNavigationRequest += 1
+    }
+
+    private fun defaultGitcodeRepo(): String = if (
+        BuildConfig.GITCODE_OWNER.isNotBlank() && BuildConfig.GITCODE_REPO.isNotBlank()
+    ) {
+        "${BuildConfig.GITCODE_OWNER}/${BuildConfig.GITCODE_REPO}"
+    } else {
+        ""
+    }
+
+    private fun defaultGithubRepo(): String = if (
+        BuildConfig.GITHUB_OWNER.isNotBlank() && BuildConfig.GITHUB_REPO.isNotBlank()
+    ) {
+        "${BuildConfig.GITHUB_OWNER}/${BuildConfig.GITHUB_REPO}"
+    } else {
+        ""
+    }
+
+    /**
+     * Runs the update check at most once per local calendar day, when the app comes to
+     * the foreground. No prompt is shown for up-to-date or failed checks; manual
+     * "检查更新" in Settings remains available at any time. Only a newer version that
+     * was actually found is exposed through [autoUpdate].
+     */
+    fun maybeCheckDailyUpdate() {
+        val todayEpochDay = LocalDate.now().toEpochDay()
+        if (dailyUpdateCheckRunning || !UpdateChecker.isDailyCheckDue(settings.lastUpdateCheckDay, todayEpochDay)) {
+            return
+        }
+        settings = settings.copy(lastUpdateCheckDay = todayEpochDay)
+        persist(reschedule = false)
+        dailyUpdateCheckRunning = true
+        val gitcodeRepo = settings.gitcodeRepo.trim().ifBlank { defaultGitcodeRepo() }
+        val githubRepo = settings.githubRepo.trim().ifBlank { defaultGithubRepo() }
+        viewModelScope.launch {
+            try {
+                val result = UpdateChecker.check(BuildConfig.VERSION_NAME, gitcodeRepo, githubRepo)
+                if (result is UpdateResult.Available) {
+                    autoUpdate = result.latest
+                }
+            } catch (_: Exception) {
+                // A background check must never crash or interrupt the first open of the day.
+            } finally {
+                dailyUpdateCheckRunning = false
+            }
+        }
+    }
+
+    fun dismissAutoUpdatePrompt() {
+        autoUpdate = null
+    }
+
+    /** The auto prompt's "去更新": go to Settings and open the regular update flow. */
+    fun openUpdateFromAutoPrompt() {
+        autoUpdate = null
+        selectedTab = MainTab.SETTINGS
+        updateCheckRequest += 1
+        mainNavigationRequest += 1
+    }
+
+    fun consumeUpdateCheckRequest() {
+        updateCheckRequest = 0
     }
 
     fun consumeMessage() {

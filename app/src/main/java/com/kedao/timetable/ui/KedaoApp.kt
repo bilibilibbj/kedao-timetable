@@ -19,9 +19,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.kedao.timetable.AppViewModel
+import com.kedao.timetable.BuildConfig
 import com.kedao.timetable.MainTab
 import com.kedao.timetable.data.AgendaEvent
 import com.kedao.timetable.data.toDraft
+import com.kedao.timetable.ui.components.AutoUpdateDialog
 import com.kedao.timetable.ui.screens.AgendaEventEditScreen
 import com.kedao.timetable.ui.screens.CourseEditScreen
 import com.kedao.timetable.ui.screens.EduImportScreen
@@ -286,6 +288,15 @@ fun KedaoApp(vm: AppViewModel) {
             composable(Routes.DIAGNOSTICS) {
                 NotificationDiagnosticsScreen(vm = vm, onBack = { navController.popBackStack() })
             }
+        }
+
+        vm.autoUpdate?.let { latest ->
+            AutoUpdateDialog(
+                latest = latest,
+                currentVersion = BuildConfig.VERSION_NAME,
+                onUpdate = { vm.openUpdateFromAutoPrompt() },
+                onDismiss = { vm.dismissAutoUpdatePrompt() },
+            )
         }
     }
 }

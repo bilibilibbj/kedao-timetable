@@ -113,6 +113,8 @@ data class AppSettings(
     val gitcodeRepo: String = "",
     /** Optional per-device override for the fallback GitHub Releases update source ("owner/repo"). */
     val githubRepo: String = "",
+    /** Epoch day of the last automatic foreground update check; 0 = never checked. */
+    val lastUpdateCheckDay: Long = 0L,
     val remindersEnabled: Boolean = true,
     val reminderMinutes: Int = 15,
     /** Android 16+ Live Updates (promoted ongoing notifications); ignored on older systems. */

@@ -50,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -239,6 +240,13 @@ fun SettingsScreen(
                 )
                 UpdateResult.NotConfigured -> UpdateDialogState.RepoEditor(UpdateProvider.GITCODE, current = "")
             }
+        }
+    }
+
+    LaunchedEffect(vm.updateCheckRequest) {
+        if (vm.updateCheckRequest > 0) {
+            vm.consumeUpdateCheckRequest()
+            runUpdateCheck(effectiveGitcodeRepo, effectiveGithubRepo)
         }
     }
 
@@ -805,7 +813,7 @@ fun SettingsScreen(
                         if (dialog.provider == UpdateProvider.GITCODE) {
                             "提示：仓库需要公开，并在 update-manifest 发布中上传 latest.json。"
                         } else {
-                            "提示：仓库需要公开，并且已经发布一个正式 Release（标签形如 v1.8.2）。"
+                            "提示：仓库需要公开，并且已经发布一个正式 Release（标签形如 v1.8.3）。"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

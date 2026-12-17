@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.refreshToday()
+        viewModel.maybeCheckDailyUpdate()
     }
 
     private fun handleNotificationIntent(intent: Intent?) {
