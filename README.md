@@ -1,6 +1,6 @@
 # 课岛 · 课程表
 
-课岛是一款面向大学生的 Android 课程表应用：从教务系统读取课表，或用课表截图识别课程；支持周课表、今日视图、手动日程、上课提醒，并通过 GitHub Releases 检查更新。
+课岛是一款面向大学生的 Android 课程表应用：从教务系统读取课表，或用课表截图识别课程；支持周课表、今日视图、手动日程、上课提醒，并优先通过 GitCode 更新清单检查更新、失败时回退 GitHub Releases。
 
 项目使用 **Kotlin + Jetpack Compose + Material 3**，默认青绿色岛屿主题，支持深色模式与 Android 12+ 动态取色。
 
@@ -55,16 +55,17 @@
 - **今日手动日程**：创建学习、取快递、面试等日程；按提前提醒时间在开始前通知、开始时更新为进行中、结束时收起；支持 Android 16+ Live Updates。
 - **提醒**：课程与日程共用提醒设置，支持高优先级闹钟、7 天滚动窗口、2 小时兜底重排、可选后台守护和「关闭提醒」动作。
 - **Android 16+ Live Updates**：课程与日程通知都可请求系统提升为持续通知，使用原生倒计时 / 正计时；不支持时自动回退为普通通知。
-- **启动与更新**：可设置打开课岛时进入「课表」或「今日」；通过 GitHub Releases 检查新版本并打开下载页。
+- **启动与更新**：可设置打开课岛时进入「课表」或「今日」；检查更新优先读取 GitCode 更新清单，GitCode 不可用时自动回退 GitHub Releases，并打开对应下载页。
 - **本地优先**：课表、日程、设置均保存在本机；不保存教务账号密码，不上传课表；AI 识别仅在你选择时把图片发送给你配置的服务商。
 
 ## 下载安装
 
-- 下载：[最新 Release](https://github.com/bilibilibbj/kedao-timetable/releases/latest)
-- 当前版本：`1.8.0`（`versionCode 11`）
+- 下载：[GitCode Releases](https://gitcode.com/baibaijun/kedao-timetable/releases) · [GitHub Releases（备用）](https://github.com/bilibilibbj/kedao-timetable/releases)
+- 源码：[GitCode](https://gitcode.com/baibaijun/kedao-timetable) · [GitHub](https://github.com/bilibilibbj/kedao-timetable)
+- 当前版本：`1.8.1`（`versionCode 12`）
 - 系统要求：Android 8.0 及以上（`minSdk 26`，`targetSdk 36`）
 - 大小：约 43.8 MB
-- APK SHA-256：`ACEC2C2B9842EF15287C4CE0AC098AD207DF17C3872C15A408E40842D0F0C5C1`
+- APK SHA-256：`3006D04FE6A7445FECBFF21960F1846043019B8274CC32B04190E67FA3EAD69D`
 
 APK 使用 release 证书签名（证书 SHA-256：`F5:B0:7C:A3:84:86:0E:C1:81:F8:44:C3:4E:6C:63:EF:53:D4:78:80:64:B4:36:9B:42:0C:33:87:3D:BF:0C:98`）。同一证书的版本可直接覆盖升级；若设备上是其他证书签名的旧版，需先卸载。
 
@@ -74,12 +75,12 @@ APK 使用 release 证书签名（证书 SHA-256：`F5:B0:7C:A3:84:86:0E:C1:81:F
 
 ```bash
 ./gradlew :app:assembleDebug
-./gradlew :app:testDebugUnitTest   # 54 项单元测试
+./gradlew :app:testDebugUnitTest   # 57 项单元测试
 ./gradlew :app:assembleRelease
 ```
 
 - 源码构建默认不带 release keystore，release 会回退到 Debug 证书；要发布签名包，在根目录放置 `keystore.properties` 指向本地 keystore。keystore 与密码不在仓库中。
-- 默认更新源在 `github.properties` 中配置（当前为 `bilibilibbj/kedao-timetable`）；也可在应用内「设置 → 关于 → GitHub 更新源」修改。详细发布与更新流程见 [上传 GitHub 与检查更新](docs/GITHUB_UPDATES.md)。
+- 默认更新源：主源在 `gitcode.properties`（当前为 `baibaijun/kedao-timetable`），备用源在 `github.properties`（当前为 `bilibilibbj/kedao-timetable`）；也可在应用内「设置 → 关于」分别修改。GitCode 主源读取 `latest.json` 更新清单；该文件由 `tools/update_manifest.py` 生成，并上传到 GitCode 的 `update-manifest` Release。详细发布与更新流程见 [更新检查与发布](docs/GITHUB_UPDATES.md)。
 - `local.properties` 与 `ANDROID_HOME` 需按本机 SDK 配置；依赖仓库使用阿里云 / 腾讯镜像。
 
 ## 已知限制
@@ -94,6 +95,7 @@ APK 使用 release 证书签名（证书 SHA-256：`F5:B0:7C:A3:84:86:0E:C1:81:F
 - **旧数据不会自动重解析**：更早版本保存的不完整课程标题、教师或地点需重新导入或手动修改；地点为空时通知显示「未填写」。
 - **明文 HTTP**：为兼容部分老旧教务站点，WebView 允许 HTTP；建议优先使用 HTTPS。
 - **APK 体积**：离线 OCR 模型使 release APK 约 45.9 MB。
+- **更新源可用性**：优先 GitCode，GitCode 不可用时自动回退 GitHub；两者都不可用或被网络阻断时无法检查更新。
 
 ## 项目结构
 
@@ -107,15 +109,15 @@ app/src/main/
 │   ├── ai/                 # OpenAI 兼容视觉识别客户端
 │   ├── edu/                # WebView JS 桥接与表格快照解析
 │   ├── notify/             # 通知、Live Updates、闹钟调度、后台守护
-│   ├── update/             # GitHub Releases 更新检查
+│   ├── update/             # GitCode 更新清单 + GitHub Releases 备用检查
 │   └── ui/                 # Material 3 界面、组件、页面与主题
 └── res/                    # 图标、颜色、主题与字符串资源
-tools/                      # 示例图片与 Material Symbols 图标脚本
+tools/                      # 示例图片、图标与更新清单脚本
 docs/                       # 截图与功能说明
 app/src/test/               # JVM 单元测试
 ```
 
-更多文档：[今日手动日程](docs/AGENDA.md) · [AI 识别](docs/AI_RECOGNITION.md) · [Android Live Updates](docs/ANDROID_LIVE_UPDATES.md) · [提醒与通知可靠性](docs/NOTIFICATION_RELIABILITY.md) · [GitHub 更新与发布](docs/GITHUB_UPDATES.md)。
+更多文档：[今日手动日程](docs/AGENDA.md) · [AI 识别](docs/AI_RECOGNITION.md) · [Android Live Updates](docs/ANDROID_LIVE_UPDATES.md) · [提醒与通知可靠性](docs/NOTIFICATION_RELIABILITY.md) · [更新检查与发布](docs/GITHUB_UPDATES.md)。
 
 ## 第三方与声明
 

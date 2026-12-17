@@ -82,6 +82,7 @@ import com.kedao.timetable.notify.LiveUpdates
 import com.kedao.timetable.ui.components.IslandMark
 import com.kedao.timetable.ui.components.rememberResumeTick
 import com.kedao.timetable.update.UpdateChecker
+import com.kedao.timetable.update.UpdateProvider
 import com.kedao.timetable.update.UpdateResult
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -121,35 +122,44 @@ fun SettingsScreen(
     var updateDialog by remember { mutableStateOf<UpdateDialogState?>(null) }
     var repoInput by remember { mutableStateOf("") }
     var repoError by remember { mutableStateOf<String?>(null) }
+    val defaultGitcodeRepo = if (BuildConfig.GITCODE_OWNER.isNotBlank() && BuildConfig.GITCODE_REPO.isNotBlank()) {
+        "${BuildConfig.GITCODE_OWNER}/${BuildConfig.GITCODE_REPO}"
+    } else {
+        ""
+    }
     val defaultGithubRepo = if (BuildConfig.GITHUB_OWNER.isNotBlank() && BuildConfig.GITHUB_REPO.isNotBlank()) {
         "${BuildConfig.GITHUB_OWNER}/${BuildConfig.GITHUB_REPO}"
     } else {
         ""
     }
+    val effectiveGitcodeRepo = vm.settings.gitcodeRepo.trim().ifBlank { defaultGitcodeRepo }
     val effectiveGithubRepo = vm.settings.githubRepo.trim().ifBlank { defaultGithubRepo }
 
-    fun runUpdateCheck(repo: String) {
-        updateDialog = UpdateDialogState.Checking(repo)
+    fun runUpdateCheck(gitcodeRepo: String, githubRepo: String) {
+        updateDialog = UpdateDialogState.Checking
         scope.launch {
-            updateDialog = when (val result = UpdateChecker.check(BuildConfig.VERSION_NAME, repo)) {
+            updateDialog = when (
+                val result = UpdateChecker.check(BuildConfig.VERSION_NAME, gitcodeRepo, githubRepo)
+            ) {
                 is UpdateResult.Available -> {
                     val latest = result.latest
-                    val notes = latest.notes.trim().take(2000).ifBlank { "（该 Release 没有填写更新说明）" }
+                    val notes = latest.notes.trim().take(2000).ifBlank { "（该版本没有填写更新说明）" }
                     val message = buildString {
                         append("当前版本：").append(result.currentVersion).append('\n')
                         append("最新版本：").append(latest.version)
                         latest.publishedAt?.let { append("（").append(it.take(10)).append(" 发布）") }
                         append("\n\n更新说明：\n").append(notes)
                         if (latest.apkUrl == null) {
-                            append("\n\n该 Release 未上传 APK，将打开发布页。")
+                            append("\n\n该版本未提供 APK，将打开发布页。")
                         } else {
                             append("\n\n下载 APK 后请手动安装。新版本需使用与当前应用相同的签名，才能覆盖升级并保留数据。")
                         }
+                        result.fallbackNote?.let { append("\n\n").append(it) }
                     }
                     UpdateDialogState.Info(
                         title = "发现新版本 ${latest.version}",
                         message = message,
-                        repo = latest.repoSlug,
+                        repo = "${latest.provider.label} · ${latest.repoSlug}",
                         releaseUrl = latest.releaseUrl,
                         primaryLabel = if (latest.apkUrl != null) "下载 APK" else "打开发布页",
                         primaryUrl = latest.apkUrl ?: latest.releaseUrl,
@@ -157,17 +167,21 @@ fun SettingsScreen(
                 }
                 is UpdateResult.UpToDate -> UpdateDialogState.Info(
                     title = "已是最新版本",
-                    message = "当前版本：${result.currentVersion}\nGitHub 最新版本：${result.latest.version}\n\n你正在使用最新版本。",
-                    repo = result.latest.repoSlug,
+                    message = buildString {
+                        append("当前版本：").append(result.currentVersion).append('\n')
+                        append(result.latest.provider.label).append(" 最新版本：").append(result.latest.version)
+                        append("\n\n你正在使用最新版本。")
+                        result.fallbackNote?.let { append("\n\n").append(it) }
+                    },
+                    repo = "${result.latest.provider.label} · ${result.latest.repoSlug}",
                     releaseUrl = result.latest.releaseUrl,
                 )
                 is UpdateResult.Error -> UpdateDialogState.Info(
                     title = "检查更新失败",
                     message = result.message,
-                    repo = repo,
-                    retryRepo = repo,
+                    canRetry = true,
                 )
-                UpdateResult.NotConfigured -> UpdateDialogState.RepoEditor(current = "")
+                UpdateResult.NotConfigured -> UpdateDialogState.RepoEditor(UpdateProvider.GITCODE, current = "")
             }
         }
     }
@@ -549,21 +563,42 @@ fun SettingsScreen(
                 SettingRow(
                     iconRes = R.drawable.ic_refresh,
                     title = "检查更新",
-                    supporting = "通过 GitHub Releases 获取最新版本",
+                    supporting = "优先 GitCode，失败时自动回退 GitHub",
                     onClick = {
-                        if (effectiveGithubRepo.isBlank()) {
+                        if (effectiveGitcodeRepo.isBlank() && effectiveGithubRepo.isBlank()) {
                             repoInput = ""
                             repoError = null
-                            updateDialog = UpdateDialogState.RepoEditor(current = "")
+                            updateDialog = UpdateDialogState.RepoEditor(
+                                provider = UpdateProvider.GITCODE,
+                                current = "",
+                            )
                         } else {
-                            runUpdateCheck(effectiveGithubRepo)
+                            runUpdateCheck(effectiveGitcodeRepo, effectiveGithubRepo)
                         }
                     },
                 )
                 SettingDivider()
                 SettingRow(
                     iconRes = R.drawable.ic_language,
-                    title = "GitHub 更新源",
+                    title = "GitCode 更新源",
+                    supporting = if (effectiveGitcodeRepo.isBlank()) {
+                        "未设置，点击填写用户名/仓库名"
+                    } else {
+                        effectiveGitcodeRepo
+                    },
+                    onClick = {
+                        repoInput = effectiveGitcodeRepo
+                        repoError = null
+                        updateDialog = UpdateDialogState.RepoEditor(
+                            provider = UpdateProvider.GITCODE,
+                            current = effectiveGitcodeRepo,
+                        )
+                    },
+                )
+                SettingDivider()
+                SettingRow(
+                    iconRes = R.drawable.ic_language,
+                    title = "GitHub 备用源",
                     supporting = if (effectiveGithubRepo.isBlank()) {
                         "未设置，点击填写用户名/仓库名"
                     } else {
@@ -572,7 +607,10 @@ fun SettingsScreen(
                     onClick = {
                         repoInput = effectiveGithubRepo
                         repoError = null
-                        updateDialog = UpdateDialogState.RepoEditor(current = effectiveGithubRepo)
+                        updateDialog = UpdateDialogState.RepoEditor(
+                            provider = UpdateProvider.GITHUB,
+                            current = effectiveGithubRepo,
+                        )
                     },
                 )
             }
@@ -660,18 +698,26 @@ fun SettingsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
                     Spacer(Modifier.width(12.dp))
-                    Text("正在读取 GitHub Releases…", style = MaterialTheme.typography.bodyMedium)
+                    Text("正在读取 GitCode 更新清单（失败时自动回退 GitHub）…", style = MaterialTheme.typography.bodyMedium)
                 }
             },
             confirmButton = {},
         )
         is UpdateDialogState.RepoEditor -> AlertDialog(
             onDismissRequest = { updateDialog = null },
-            title = { Text("GitHub 更新源") },
+            title = {
+                Text(
+                    if (dialog.provider == UpdateProvider.GITCODE) "GitCode 更新源" else "GitHub 备用源"
+                )
+            },
             text = {
                 Column {
                     Text(
-                        "填写公开仓库的「用户名/仓库名」或 GitHub 仓库地址。应用会读取该仓库的最新正式 Release 检查版本。",
+                        if (dialog.provider == UpdateProvider.GITCODE) {
+                            "填写公开仓库的「用户名/仓库名」或 GitCode 仓库地址。应用会优先读取该仓库的 latest.json 更新清单，并从 GitCode Release 下载 APK。"
+                        } else {
+                            "填写公开仓库的「用户名/仓库名」或 GitHub 仓库地址。GitCode 不可用时，应用会读取该仓库的最新正式 Release 作为备用。"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -700,7 +746,11 @@ fun SettingsScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "提示：仓库需要是公开的，并且已经发布一个正式 Release（标签形如 v1.7.0）。",
+                        if (dialog.provider == UpdateProvider.GITCODE) {
+                            "提示：仓库需要公开，并在 update-manifest 发布中上传 latest.json。"
+                        } else {
+                            "提示：仓库需要公开，并且已经发布一个正式 Release（标签形如 v1.8.1）。"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -708,14 +758,26 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val repo = UpdateChecker.parseRepo(repoInput)
+                    val repo = UpdateChecker.parseRepo(repoInput, dialog.provider)
                     if (repo == null) {
-                        repoError = "格式不正确。请输入「用户名/仓库名」，例如 owner/kedao-timetable。"
+                        repoError = if (dialog.provider == UpdateProvider.GITCODE) {
+                            "格式不正确。请输入「用户名/仓库名」或 GitCode 仓库地址，例如 baibaijun/kedao-timetable。"
+                        } else {
+                            "格式不正确。请输入「用户名/仓库名」或 GitHub 仓库地址，例如 bilibilibbj/kedao-timetable。"
+                        }
                     } else {
-                        vm.setGithubRepo(repo.slug)
+                        var nextGitcodeRepo = effectiveGitcodeRepo
+                        var nextGithubRepo = effectiveGithubRepo
+                        if (dialog.provider == UpdateProvider.GITCODE) {
+                            vm.setGitcodeRepo(repo.slug)
+                            nextGitcodeRepo = repo.slug
+                        } else {
+                            vm.setGithubRepo(repo.slug)
+                            nextGithubRepo = repo.slug
+                        }
                         repoError = null
                         updateDialog = null
-                        runUpdateCheck(repo.slug)
+                        runUpdateCheck(nextGitcodeRepo, nextGithubRepo)
                     }
                 }) { Text("保存并检查") }
             },
@@ -744,7 +806,7 @@ fun SettingsScreen(
                     if (dialog.releaseUrl != null && dialog.releaseUrl != dialog.primaryUrl) {
                         Spacer(Modifier.height(4.dp))
                         TextButton(onClick = { openExternalUrl(context, dialog.releaseUrl) }) {
-                            Text("在 GitHub 打开发布页")
+                            Text("打开发布页")
                         }
                     }
                 }
@@ -757,8 +819,10 @@ fun SettingsScreen(
                             updateDialog = null
                         }) { Text(dialog.primaryLabel) }
                     }
-                    dialog.retryRepo != null -> {
-                        TextButton(onClick = { runUpdateCheck(dialog.retryRepo) }) { Text("重试") }
+                    dialog.canRetry -> {
+                        TextButton(onClick = {
+                            runUpdateCheck(effectiveGitcodeRepo, effectiveGithubRepo)
+                        }) { Text("重试") }
                     }
                     else -> {
                         TextButton(onClick = { updateDialog = null }) { Text("知道了") }
@@ -766,7 +830,7 @@ fun SettingsScreen(
                 }
             },
             dismissButton = {
-                if (dialog.primaryUrl != null || dialog.retryRepo != null) {
+                if (dialog.primaryUrl != null || dialog.canRetry) {
                     TextButton(onClick = { updateDialog = null }) { Text("关闭") }
                 }
             },
@@ -1123,8 +1187,8 @@ private fun StartupOption(
 }
 
 private sealed interface UpdateDialogState {
-    data class Checking(val repo: String) : UpdateDialogState
-    data class RepoEditor(val current: String) : UpdateDialogState
+    data object Checking : UpdateDialogState
+    data class RepoEditor(val provider: UpdateProvider, val current: String) : UpdateDialogState
     data class Info(
         val title: String,
         val message: String,
@@ -1132,7 +1196,7 @@ private sealed interface UpdateDialogState {
         val releaseUrl: String? = null,
         val primaryLabel: String? = null,
         val primaryUrl: String? = null,
-        val retryRepo: String? = null,
+        val canRetry: Boolean = false,
     ) : UpdateDialogState
 }
 

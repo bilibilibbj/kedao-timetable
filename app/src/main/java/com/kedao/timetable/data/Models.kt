@@ -109,7 +109,9 @@ data class AppSettings(
     val dynamicColor: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val startupTab: StartupTab = StartupTab.TIMETABLE,
-    /** Optional per-device override for the GitHub Releases update source ("owner/repo"). */
+    /** Optional per-device override for the primary GitCode update source ("owner/repo"). */
+    val gitcodeRepo: String = "",
+    /** Optional per-device override for the fallback GitHub Releases update source ("owner/repo"). */
     val githubRepo: String = "",
     val remindersEnabled: Boolean = true,
     val reminderMinutes: Int = 15,

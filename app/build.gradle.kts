@@ -22,6 +22,13 @@ if (githubPropertiesFile.exists()) {
 }
 val githubOwner = githubProperties.getProperty("owner", "").trim()
 val githubRepo = githubProperties.getProperty("repo", "").trim()
+val gitcodePropertiesFile = rootProject.file("gitcode.properties")
+val gitcodeProperties = Properties()
+if (gitcodePropertiesFile.exists()) {
+    FileInputStream(gitcodePropertiesFile).use { gitcodeProperties.load(it) }
+}
+val gitcodeOwner = gitcodeProperties.getProperty("owner", "").trim()
+val gitcodeRepo = gitcodeProperties.getProperty("repo", "").trim()
 
 android {
     namespace = "com.kedao.timetable"
@@ -32,10 +39,12 @@ android {
         applicationId = "com.kedao.timetable"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "1.8.0"
+        versionCode = 12
+        versionName = "1.8.1"
         buildConfigField("String", "GITHUB_OWNER", "\"$githubOwner\"")
         buildConfigField("String", "GITHUB_REPO", "\"$githubRepo\"")
+        buildConfigField("String", "GITCODE_OWNER", "\"$gitcodeOwner\"")
+        buildConfigField("String", "GITCODE_REPO", "\"$gitcodeRepo\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

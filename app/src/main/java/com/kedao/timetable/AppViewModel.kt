@@ -280,6 +280,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         persist(reschedule = false)
     }
 
+    fun setGitcodeRepo(repo: String) {
+        val normalized = repo.trim()
+        if (settings.gitcodeRepo == normalized) return
+        settings = settings.copy(gitcodeRepo = normalized)
+        persist(reschedule = false)
+    }
+
     fun setRemindersEnabled(enabled: Boolean) {
         if (!enabled) AgendaEventNotifier.cancelAllActive(getApplication())
         settings = settings.copy(remindersEnabled = enabled)

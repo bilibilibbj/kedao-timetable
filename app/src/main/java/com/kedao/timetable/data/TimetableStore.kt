@@ -67,6 +67,7 @@ class TimetableStore(context: Context) {
             put("dynamicColor", settings.dynamicColor)
             put("themeMode", settings.themeMode.name)
             put("startupTab", settings.startupTab.name)
+            put("gitcodeRepo", settings.gitcodeRepo)
             put("githubRepo", settings.githubRepo)
             put("remindersEnabled", settings.remindersEnabled)
             put("reminderMinutes", settings.reminderMinutes)
@@ -175,6 +176,7 @@ class TimetableStore(context: Context) {
                     .getOrElse { defaults.themeMode },
                 startupTab = runCatching { StartupTab.valueOf(json.optString("startupTab", defaults.startupTab.name)) }
                     .getOrElse { defaults.startupTab },
+                gitcodeRepo = json.optString("gitcodeRepo", defaults.gitcodeRepo),
                 githubRepo = json.optString("githubRepo", defaults.githubRepo),
                 remindersEnabled = json.optBoolean("remindersEnabled", defaults.remindersEnabled),
                 reminderMinutes = json.optInt("reminderMinutes", defaults.reminderMinutes).coerceIn(1, 120),

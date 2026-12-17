@@ -1,132 +1,180 @@
-# 上传 GitHub 与检查更新
+# 更新检查与发布
 
-自课岛 1.7.0 起，可以通过公开 GitHub 仓库的 **Releases** 检查新版本。应用只读取最新正式 Release 的版本号、更新说明和 APK 资产链接，发现新版本后由用户点击下载并手动安装；不会自动下载或静默安装。
+课岛的更新检查按 **GitCode 优先、GitHub 备用** 的顺序进行：先读取 GitCode 上的 `latest.json` 更新清单，只有 GitCode 不可用（网络失败、清单缺失或格式错误）时，才回退到 GitHub Releases API。发现新版本后由用户点击下载并手动安装；不会自动下载或静默安装。
 
-## 1. 首次把源码上传到 GitHub
+> 文档文件名沿用 `GITHUB_UPDATES.md`；当前主更新源已改为 GitCode 仓库 `baibaijun/kedao-timetable`，GitHub 仓库 `bilibilibbj/kedao-timetable` 作为备用源与源码镜像保留。
 
-1. 在 GitHub 新建一个 **Public** 仓库，例如 `kedao-timetable`。私有仓库需要 Token，当前版本不支持。
-2. 在本机项目根目录初始化并推送。仓库里的 `.gitignore` 已排除 `signing/`、`keystore.properties`、`*.jks`、`*.keystore`、`dist/`、构建目录和日志。
+## 1. 更新源配置
+
+应用按以下顺序读取仓库设置：
+
+| 更新源 | 默认值（构建时） | 应用内覆盖 |
+| --- | --- | --- |
+| GitCode 主源（优先） | `gitcode.properties`：`owner=baibaijun`、`repo=kedao-timetable` | `设置 → 关于 → GitCode 更新源` |
+| GitHub 备用源 | `github.properties`：`owner=bilibilibbj`、`repo=kedao-timetable` | `设置 → 关于 → GitHub 备用源` |
+
+- 应用内填写只保存在当前设备；重新执行 `./gradlew :app:assembleRelease` 后，`gitcode.properties` 与 `github.properties` 的值会成为 APK 的默认值。
+- `owner/repo`、`gitcode.com/owner/repo`（仅 GitCode 行）/`github.com/owner/repo`（仅 GitHub 行）以及完整仓库 URL 都可识别。
+- 如果 GitCode 主源为空，应用直接使用 GitHub；如果两者都为空，点击「检查更新」会打开 GitCode 更新源编辑框。
+- GitCode 主源使用固定 URL 读取更新清单：
+
+```text
+https://gitcode.com/<owner>/<repo>/releases/download/update-manifest/latest.json
+```
+
+## 2. 为什么 GitCode 使用 latest.json
+
+GitCode OpenAPI 的匿名调用受平台共享额度限制，实测 `releases/latest` 会返回 HTTP 429；把 API 作为主源会让应用频繁回退到 GitHub。因此主源改为读取 **GitCode Release 附件中的静态 `latest.json`**：
+
+- 豁免 API 限流，匿名即可读取；
+- 附件的下载不受影响；
+- 清单明确给出 APK 地址，避免依赖平台返回的字段差异。
+
+GitHub 备用源仍调用 `GET https://api.github.com/repos/<owner>/<repo>/releases/latest`，未认证的额度为每小时 60 次（按出口 IP），手动检查足够使用。
+
+## 3. GitCode 上的发布结构
+
+```text
+GitCode 仓库 baibaijun/kedao-timetable
+├── main、历史标签
+├── Release v1.8.1（正式版本）
+│   ├── kedao-timetable-1.8.1-release.apk
+│   └── SHA256SUMS.txt
+└── Release update-manifest（预发布，固定标签）
+    └── latest.json
+```
+
+`latest.json` 示例：
+
+```json
+{
+  "version": "1.8.1",
+  "tag": "v1.8.1",
+  "name": "课岛 1.8.1",
+  "notes": "更新说明……",
+  "releaseUrl": "https://gitcode.com/baibaijun/kedao-timetable/releases/tag/v1.8.1",
+  "apkUrl": "https://gitcode.com/baibaijun/kedao-timetable/releases/download/v1.8.1/kedao-timetable-1.8.1-release.apk",
+  "publishedAt": "2026-12-17T20:30:37+08:00"
+}
+```
+
+- `version` 用于与当前 `versionName` 比较；`tag` 省略时使用 `version`。
+- `apkUrl` 必须是 HTTPS 且以 `.apk` 结尾；缺省时应用会打开 `releaseUrl` 或仓库的 Releases 页。
+- 清单由 `tools/update_manifest.py` 生成：
 
 ```bash
-git init
-git add .
-# 推送前确认以下敏感文件没有被暂存（应无输出）：
-git status --short | grep -E "keystore|signing|\.jks"
-git commit -m "Initial commit: 课岛 1.7.0"
-git branch -M main
-git remote add origin https://github.com/<你的用户名>/<仓库名>.git
-git push -u origin main
+python tools/update_manifest.py --version 1.8.1 \
+  --notes "修复若干问题，建议更新。" --output latest.json
 ```
 
-Windows 可以使用 Git Bash，或把命令中的 `grep` 换成 `Select-String`。不要把 `signing/`、`keystore.properties` 或 `.jks` 上传到仓库；`dist/` 里的 APK 用 GitHub Release 的附件发布，不提交到源码树。
+## 4. 发布新版本
 
-## 2. 配置更新源
-
-应用有两个更新源来源，优先级从高到低：
-
-1. **应用内设置**：`设置 → 关于 → GitHub 更新源`，填写 `用户名/仓库名`、`github.com/用户名/仓库名` 或完整仓库 URL。它只保存在当前设备，适合先验证流程。
-2. **构建时默认值**：在项目根目录的 `github.properties` 中填写：
-
-```properties
-owner=你的GitHub用户名
-repo=kedao-timetable
-```
-
-重新执行 `./gradlew :app:assembleRelease` 后，该仓库会成为 APK 的默认更新源，所有安装用户无需手动填写。`github.properties` 只包含公开仓库名，可以提交到仓库。
-
-当前仓库的 `github.properties` 已填入 `owner=bilibilibbj`、`repo=kedao-timetable`，所以直接构建的 1.8.0 APK 默认检查 `https://github.com/bilibilibbj/kedao-timetable`；应用内仍可覆盖。如果两处都为空，点击「检查更新」会先提示填写更新源。应用内填写并保存后，会立即用该仓库执行一次检查。
-
-> `owner` 和 `repo` 对应仓库地址 `https://github.com/<owner>/<repo>`，也对应 API 地址 `https://api.github.com/repos/<owner>/<repo>/releases/latest`。
-
-## 3. 每次发布新版本
-
-### 3.1 提升版本号并构建
+### 4.1 提升版本号与构建
 
 在 `app/build.gradle.kts` 中同时提升：
 
 ```kotlin
-versionCode = 11          // 必须比上一版大
-versionName = "1.8.1"     // 与 GitHub Release 的标签版本一致
+versionCode = 12          // 必须比上一版大
+versionName = "1.8.1"     // 与 Release 标签版本一致
 ```
-
-继续使用项目本地的同一把 release keystore 构建：
 
 ```bash
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleRelease
 ```
 
-APK 位于 `app/build/outputs/apk/release/app-release.apk`。建议重命名为 `kedao-timetable-1.8.1-release.apk`，并记录 SHA-256。
+APK 位于 `app/build/outputs/apk/release/app-release.apk`，重命名为 `kedao-timetable-<version>-release.apk` 并记录 SHA-256。
 
-### 3.2 创建 GitHub Release
-
-在 GitHub 仓库的 Releases 页面新建 Release：
-
-- **Tag**：`v1.8.1`（推荐 `v` + 数字版本；也支持 `1.8.1`、`release-v1.8.1`，但不要用日期等不含版本号的标签）。
-- **Target**：`main` 或对应提交。
-- **Title**：例如 `课岛 1.8.1`（可以留空）。
-- **Notes**：更新说明；应用会显示 Release 的正文，写简短清晰的条目即可。
-- **Assets**：上传 APK 文件。**只上传一个 APK 最稳妥**；应用选择该 Release 中第一个 `.apk` 附件。没有 APK 附件时，「检查更新」会改为打开发布页。
-- 可同时上传 `SHA256SUMS.txt`，方便用户手动校验。
-- 取消勾选 `Set as a pre-release`，确认不是草稿，然后点击 **Publish release**。
-
-也可以用 GitHub CLI：
+### 4.2 推送代码与标签
 
 ```bash
-gh release create v1.8.1 dist/kedao-timetable-1.8.1-release.apk \
-  --title "课岛 1.8.1" --notes "修复若干问题，建议更新。"
+git add -A
+git commit -m "release: 课岛 1.8.1"
+git push origin main
+git push gitcode main
+git tag -a v1.8.1 -m "课岛 1.8.1"
+git push origin v1.8.1
+git push gitcode v1.8.1
 ```
 
-> `/releases/latest` 只返回最新发布的正式 Release；草稿和标记为 pre-release 的版本不会被视为最新版本。
+`origin` 为 GitHub 备用仓库，`gitcode` 为 GitCode 主仓库。
 
-### 3.3 在应用里检查
+### 4.3 发布 GitCode Release（主下载源）
+
+在 GitCode 仓库的 Releases 中创建 `v1.8.1`（正式版本，不要勾选预发布），上传：
+
+- `kedao-timetable-1.8.1-release.apk`
+- `SHA256SUMS.txt`
+
+标题写 `课岛 1.8.1`，说明写本次更新；`latest.json` 中的 `releaseUrl` 和 `apkUrl` 必须与该 Release 的标签/附件完全一致。
+
+### 4.4 发布 GitHub Release（备用源与镜像）
+
+在 GitHub 仓库创建同名标签 `v1.8.1` 的正式 Release，上传同样的 APK 与 `SHA256SUMS.txt`。GitHub 备用源会读取该 Release 的 `tag_name`、`body`、`html_url` 和第一个 `.apk` 附件。
+
+### 4.5 更新 update-manifest
+
+1. 先用 `tools/update_manifest.py` 生成新的 `latest.json`，提交并推送到两个仓库。
+2. 在 GitCode 的 `update-manifest` Release 中替换 `latest.json`：
+   - 先删除旧的 `latest.json` 附件；
+   - 再上传新的同名文件。GitCode 对同名附件可能保留旧字节，所以顺序很重要。
+   - 该 Release 保持预发布（pre-release），避免被误当成应用最新版本。
+3. 确认下面的地址返回新的 JSON（可用浏览器匿名访问）：
+
+```text
+https://gitcode.com/baibaijun/kedao-timetable/releases/download/update-manifest/latest.json
+```
+
+4. 发布顺序应为：**版本 APK → 版本 Release → latest.json**。这样用户看到新清单时，APK 已经可以下载。
+
+## 5. 应用内检查流程
 
 打开 `设置 → 关于 → 检查更新`：
 
-1. 应用请求 `GET https://api.github.com/repos/<owner>/<repo>/releases/latest`。
-2. 读取 `tag_name`、`name`、`body`、`html_url`、`published_at` 和 `assets[].browser_download_url`。
-3. 将 `tag_name` 中的数字版本与当前安装包的 `versionName` 比较；最新版本更大时显示「发现新版本」。
-4. 点击「下载 APK」使用浏览器打开 GitHub 的 APK 附件地址；没有 APK 时按钮为「打开发布页」。也可以点「在 GitHub 打开发布页」查看完整说明。
-5. 下载完成后需要手动安装。Android 会校验签名：新 APK 必须由与已安装版本相同的证书签名才能覆盖升级；不同证书只能先卸载再安装（会清除应用数据）。
+1. 读取 GitCode `update-manifest` 的 `latest.json`，校验字段并比较 `version` 与当前 `versionName`。
+2. GitCode 成功时，结果对话框显示 `更新源：GitCode · baibaijun/kedao-timetable`；新版本按钮为「下载 APK」，打开 `apkUrl`。
+3. 只有 GitCode 失败（超时、HTTP 错误、清单无法解析等）时，才请求 GitHub `releases/latest`；GitHub 成功时显示 `更新源：GitHub · bilibilibbj/kedao-timetable`，并在说明中提示「GitCode 暂不可用，已使用 GitHub 备用源」。
+4. 两者都失败时显示各自的原因，可点击「重试」；不会静默假装是最新版本。
+5. GitCode 返回已是最新版本时不会再请求 GitHub。下载完成后仍需手动安装；新 APK 必须与已安装应用使用同一证书签名才能覆盖升级。
 
-当前版本为 `1.8.0` 时，只有大于 `1.8.0` 的版本才会提示更新；相同或更旧的版本会显示「已是最新版本」。
-
-## 4. 实现说明
+## 6. 实现说明
 
 | 位置 | 作用 |
 | --- | --- |
-| `update/UpdateChecker.kt` | 解析仓库地址、请求 GitHub API、选择 `.apk` 资产、比较版本号 |
-| `ui/screens/SettingsScreen.kt` | 关于页的「检查更新 / GitHub 更新源」、结果对话框与下载按钮 |
-| `data/Models.kt`、`TimetableStore.kt` | 持久化应用内更新的 `githubRepo` 覆盖值 |
-| `app/build.gradle.kts`、`github.properties` | 把默认仓库写入 `BuildConfig.GITHUB_OWNER/GITHUB_REPO` |
-| `app/src/test/.../UpdateCheckerTest.kt` | 仓库地址和版本比较的单元测试 |
+| `update/UpdateChecker.kt` | 解析 GitCode/GitHub 仓库、读取 GitCode `latest.json`、GitHub Releases 备用请求、版本比较与回退 |
+| `ui/screens/SettingsScreen.kt` | 「检查更新」「GitCode 更新源」「GitHub 备用源」、结果对话框与下载/重试按钮 |
+| `data/Models.kt`、`TimetableStore.kt`、`AppViewModel.kt` | 持久化 `gitcodeRepo` 与 `githubRepo` 覆盖值 |
+| `app/build.gradle.kts`、`gitcode.properties`、`github.properties` | 把默认仓库写入 `BuildConfig.GITCODE_*` / `GITHUB_*` |
+| `tools/update_manifest.py`、`latest.json` | 生成并保存 GitCode 更新清单 |
+| `app/src/test/.../UpdateCheckerTest.kt` | 两个更新源的仓库地址校验、错误主机拒绝与版本比较测试 |
 
-请求使用 HTTPS 和 `Accept: application/vnd.github+json`，并设置 `User-Agent: Kedao-Timetable-Android/<当前版本>`；不携带 Token、账号、课表或设备标识。仅支持公开仓库，未认证 API 每小时 60 次（按出口 IP 计），手动检查足够使用；触发限流时返回 HTTP 403。
+请求只使用公开地址，不携带 Token、账号、课表或设备标识；不读取 GitCode OpenAPI，也不会上传设备信息。
 
-## 5. 签名与安全
+## 7. 签名与安全
 
-- 每次发布都使用同一把 release keystore；`signing/kedao-release.jks` 和 `keystore.properties` 只保存在本机并做好备份，**绝不提交到 GitHub**。
-- 不要把 keystore 密码、Base64 keystore 写进源码、`github.properties`、Release 说明或公开的 GitHub Actions 配置。
-- `.gitignore` 已排除签名与构建目录；首次推送前仍建议检查 `git status`。
-- GitHub Release 的附件由仓库所有者控制。下载后请确认 HTTPS 地址来自你的仓库；可把 APK 的 SHA-256 也发在 Release 说明里，供用户手动核对。
+- 每次发布都使用同一把 release keystore；`signing/kedao-release.jks` 和 `keystore.properties` 只保存在本机并做好备份，**绝不提交到 GitCode 或 GitHub**。
+- 不要把 keystore 密码、Base64 keystore 写进源码、`gitcode.properties`、`github.properties`、Release 说明或公开的 Actions 配置。
+- `.gitignore` 已排除签名与构建目录；推送前检查 `git status`。
+- Release 附件由仓库所有者控制。下载后请确认 HTTPS 地址来自 `gitcode.com/baibaijun/kedao-timetable` 或 `github.com/bilibilibbj/kedao-timetable`；可用 `SHA256SUMS.txt` 手动核对。
 - 检查更新不下载校验签名、不自动安装；最终安装由 Android 系统校验 APK 签名。
 
-如果以后改用 GitHub Actions 自动构建，需要把 keystore 与密码放进仓库的 **Actions Secrets**，在 workflow 中临时还原 `signing/kedao-release.jks` 和 `keystore.properties`；当前版本仍推荐在本地签名后上传 Release 附件。
-
-## 6. 常见问题
+## 8. 常见问题
 
 | 现象 | 处理 |
 | --- | --- |
-| 提示未设置或格式不正确 | 在「GitHub 更新源」填 `用户名/仓库名`，或检查 `github.properties` 并重新构建 |
-| HTTP 404 | 仓库地址拼写错误、仓库不是公开的，或还没有正式发布 Release |
-| HTTP 403 | 网络拦截或 GitHub 未认证 API 限流；稍后再试 |
-| HTTP 401 | 通常是把私有仓库当成了公开源；当前不支持私有仓库 |
-| 无法识别 Release 版本号 | Tag 改成 `v1.8.1` / `1.8.1` 这类数字版本格式 |
-| 已发布新版但显示已是最新 | 确认 Release 已 Publish、未标记 pre-release，tag 版本严格大于当前 `versionName`，且 `Check` 访问的是同一仓库 |
+| 提示更新源格式不正确 | 在对应行填 `用户名/仓库名`，或检查 `gitcode.properties` / `github.properties` 后重新构建；不要在两行填错平台 |
+| GitCode 更新清单 HTTP 404 | 仓库非公开、`update-manifest` Release 不存在，或其中缺少 `latest.json` |
+| GitCode 清单无法解析 | 检查 `latest.json` 的 JSON 格式和 `tools/update_manifest.py` 生成结果 |
+| GitCode 不可用，已使用 GitHub 备用源 | 这是预期的回退：检查 GitCode 清单地址是否可以匿名访问；GitHub 结果仍会显示更新 |
+| HTTP 404（GitHub） | 仓库地址拼写错误、仓库不是公开的，或还没有正式发布 Release |
+| HTTP 403（GitHub） | 网络拦截或 GitHub 未认证 API 限流；稍后再试 |
+| HTTP 401（GitHub） | 通常是把私有仓库当成了公开源；当前不支持私有仓库 |
+| 无法识别版本号 | `latest.json` 的 `version` 或 Git tag 改成 `1.8.1` / `v1.8.1` 这类数字版本格式 |
+| 已发布新版但显示已是最新 | 确认清单中的 `version` 严格大于当前 `versionName`，并确认设备从正确的 GitCode 清单地址读取 |
 | 下载后无法覆盖安装 | 新旧 APK 的签名证书不同；需使用同一把 keystore，或卸载旧版（会丢失数据） |
-| 点检查更新一直转圈 | 检查设备网络是否能访问 `api.github.com`；超时会返回错误提示 |
+| 点检查更新一直转圈 | 检查设备能否访问 `gitcode.com`；GitCode 失败后会继续尝试 `api.github.com`，超时后给出错误 |
 
-## 7. 相关文件
+## 9. 相关文件
 
 - [README](../README.md)
 - [签名说明](../signing/README.txt)（仅本机存在，不在源码包 / git 中）
