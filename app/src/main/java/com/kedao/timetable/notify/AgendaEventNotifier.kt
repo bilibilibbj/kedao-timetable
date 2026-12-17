@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.kedao.timetable.MainActivity
 import com.kedao.timetable.R
@@ -14,9 +15,9 @@ import com.kedao.timetable.data.AgendaEvent
 import kotlin.math.max
 
 /**
- * Standard Android notifications for manually created agenda events. Uses the same
- * reminder window and lead minutes as courses, with its own channel and a notification
- * tag per event so several events can remind independently.
+ * Android notifications for manually created agenda events. Uses the same reminder
+ * window, lead minutes and Android 16+ Live Updates policy as courses, with its own
+ * channel and a notification tag per event so several events can remind independently.
  */
 object AgendaEventNotifier {
     const val CHANNEL_ID = "agenda_reminders_v1"
@@ -49,17 +50,27 @@ object AgendaEventNotifier {
         }
     }
 
-    fun notifyLead(context: Context, event: AgendaEvent, nowMillis: Long): Boolean {
+    fun notifyLead(
+        context: Context,
+        event: AgendaEvent,
+        nowMillis: Long,
+        liveUpdatesEnabled: Boolean,
+    ): Boolean {
         val start = AgendaReminderPlanner.startMillis(event)
         if (nowMillis >= start) return false
         val remaining = max(1, ((start - nowMillis + 59_999) / 60_000).toInt())
-        return post(context, event, Stage.LEAD, remaining)
+        return post(context, event, Stage.LEAD, remaining, liveUpdatesEnabled)
     }
 
-    fun notifyStart(context: Context, event: AgendaEvent, nowMillis: Long): Boolean {
+    fun notifyStart(
+        context: Context,
+        event: AgendaEvent,
+        nowMillis: Long,
+        liveUpdatesEnabled: Boolean,
+    ): Boolean {
         val end = AgendaReminderPlanner.endMillis(event)
         if (nowMillis >= end) return false
-        return post(context, event, Stage.START, null)
+        return post(context, event, Stage.START, null, liveUpdatesEnabled)
     }
 
     fun cancel(context: Context, eventKey: String) {
@@ -85,6 +96,7 @@ object AgendaEventNotifier {
         event: AgendaEvent,
         stage: Stage,
         leadMinutes: Int?,
+        liveUpdatesEnabled: Boolean,
     ): Boolean {
         val appContext = context.applicationContext
         if (!CourseNotifier.notificationsEnabled(appContext)) return false
@@ -93,11 +105,16 @@ object AgendaEventNotifier {
         val eventKey = key(event)
         val startMillis = AgendaReminderPlanner.startMillis(event)
         val endMillis = AgendaReminderPlanner.endMillis(event)
+        val liveUpdate = LiveUpdates.shouldRequestPromotion(
+            sdkInt = Build.VERSION.SDK_INT,
+            liveUpdatesEnabled = liveUpdatesEnabled,
+            systemAllowsPromotion = LiveUpdates.canPostPromotedNotifications(appContext),
+        )
         val timeText = "${event.startLabel} – ${event.endLabel}"
         val placeSuffix = if (event.location.isBlank()) "" else " · ${event.location}"
         val statusText = when (stage) {
-            Stage.LEAD -> "${leadMinutes ?: 0} 分钟后开始 · $timeText"
-            Stage.START -> "日程开始 · $timeText"
+            Stage.LEAD -> if (liveUpdate) "即将开始 · $timeText" else "${leadMinutes ?: 0} 分钟后开始 · $timeText"
+            Stage.START -> if (liveUpdate) "正在进行 · $timeText" else "日程开始 · $timeText"
         }
         val contentText = statusText + placeSuffix
         val expanded = buildString {
@@ -114,7 +131,7 @@ object AgendaEventNotifier {
             append(if (stage == Stage.LEAD) "即将开始" else "正在进行")
         }
         val subText = when (stage) {
-            Stage.LEAD -> "还有 ${leadMinutes ?: 0} 分钟"
+            Stage.LEAD -> if (liveUpdate) "距开始" else "还有 ${leadMinutes ?: 0} 分钟"
             Stage.START -> "正在进行"
         }
         val openIntent = Intent(appContext, MainActivity::class.java).apply {
@@ -141,7 +158,7 @@ object AgendaEventNotifier {
             Stage.LEAD -> (startMillis - System.currentTimeMillis() + 10 * 60_000L).coerceAtLeast(60_000L)
             Stage.START -> (endMillis - System.currentTimeMillis() + 5 * 60_000L).coerceAtLeast(60_000L)
         }
-        val notification = NotificationCompat.Builder(appContext, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(appContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_event_note)
             .setColor(Color.parseColor(COLOR))
             .setContentTitle(event.title)
@@ -155,9 +172,19 @@ object AgendaEventNotifier {
             .addAction(R.drawable.ic_close, "关闭提醒", dismissPendingIntent)
             .setAutoCancel(false)
             .setOnlyAlertOnce(stage == Stage.START)
-            .setOngoing(stage == Stage.START)
-            .setTimeoutAfter(timeout)
-            .build()
+            .setOngoing(liveUpdate || stage == Stage.START)
+            .setUsesChronometer(liveUpdate)
+            .setChronometerCountDown(liveUpdate && stage == Stage.LEAD)
+            .setShowWhen(liveUpdate)
+            .setWhen(startMillis)
+        if (liveUpdate) {
+            builder
+                .setShortCriticalText(if (stage == Stage.LEAD) "即将开始" else "正在进行")
+                .setRequestPromotedOngoing(true)
+        } else {
+            builder.setTimeoutAfter(timeout)
+        }
+        val notification = builder.build()
         manager.notify(eventKey, NOTIFICATION_ID, notification)
         val active = activeKeys(appContext) + eventKey
         prefs(appContext).edit().putStringSet(KEY_ACTIVE, active).apply()

@@ -34,7 +34,7 @@ repo=kedao-timetable
 
 重新执行 `./gradlew :app:assembleRelease` 后，该仓库会成为 APK 的默认更新源，所有安装用户无需手动填写。`github.properties` 只包含公开仓库名，可以提交到仓库。
 
-当前仓库的 `github.properties` 已填入 `owner=bilibilibbj`、`repo=kedao-timetable`，所以直接构建的 1.7.0 APK 默认检查 `https://github.com/bilibilibbj/kedao-timetable`；应用内仍可覆盖。如果两处都为空，点击「检查更新」会先提示填写更新源。应用内填写并保存后，会立即用该仓库执行一次检查。
+当前仓库的 `github.properties` 已填入 `owner=bilibilibbj`、`repo=kedao-timetable`，所以直接构建的 1.8.0 APK 默认检查 `https://github.com/bilibilibbj/kedao-timetable`；应用内仍可覆盖。如果两处都为空，点击「检查更新」会先提示填写更新源。应用内填写并保存后，会立即用该仓库执行一次检查。
 
 > `owner` 和 `repo` 对应仓库地址 `https://github.com/<owner>/<repo>`，也对应 API 地址 `https://api.github.com/repos/<owner>/<repo>/releases/latest`。
 
@@ -46,7 +46,7 @@ repo=kedao-timetable
 
 ```kotlin
 versionCode = 11          // 必须比上一版大
-versionName = "1.7.1"     // 与 GitHub Release 的标签版本一致
+versionName = "1.8.1"     // 与 GitHub Release 的标签版本一致
 ```
 
 继续使用项目本地的同一把 release keystore 构建：
@@ -56,15 +56,15 @@ versionName = "1.7.1"     // 与 GitHub Release 的标签版本一致
 ./gradlew :app:assembleRelease
 ```
 
-APK 位于 `app/build/outputs/apk/release/app-release.apk`。建议重命名为 `kedao-timetable-1.7.1-release.apk`，并记录 SHA-256。
+APK 位于 `app/build/outputs/apk/release/app-release.apk`。建议重命名为 `kedao-timetable-1.8.1-release.apk`，并记录 SHA-256。
 
 ### 3.2 创建 GitHub Release
 
 在 GitHub 仓库的 Releases 页面新建 Release：
 
-- **Tag**：`v1.7.1`（推荐 `v` + 数字版本；也支持 `1.7.1`、`release-v1.7.1`，但不要用日期等不含版本号的标签）。
+- **Tag**：`v1.8.1`（推荐 `v` + 数字版本；也支持 `1.8.1`、`release-v1.8.1`，但不要用日期等不含版本号的标签）。
 - **Target**：`main` 或对应提交。
-- **Title**：例如 `课岛 1.7.1`（可以留空）。
+- **Title**：例如 `课岛 1.8.1`（可以留空）。
 - **Notes**：更新说明；应用会显示 Release 的正文，写简短清晰的条目即可。
 - **Assets**：上传 APK 文件。**只上传一个 APK 最稳妥**；应用选择该 Release 中第一个 `.apk` 附件。没有 APK 附件时，「检查更新」会改为打开发布页。
 - 可同时上传 `SHA256SUMS.txt`，方便用户手动校验。
@@ -73,8 +73,8 @@ APK 位于 `app/build/outputs/apk/release/app-release.apk`。建议重命名为 
 也可以用 GitHub CLI：
 
 ```bash
-gh release create v1.7.1 dist/kedao-timetable-1.7.1-release.apk \
-  --title "课岛 1.7.1" --notes "修复若干问题，建议更新。"
+gh release create v1.8.1 dist/kedao-timetable-1.8.1-release.apk \
+  --title "课岛 1.8.1" --notes "修复若干问题，建议更新。"
 ```
 
 > `/releases/latest` 只返回最新发布的正式 Release；草稿和标记为 pre-release 的版本不会被视为最新版本。
@@ -89,7 +89,7 @@ gh release create v1.7.1 dist/kedao-timetable-1.7.1-release.apk \
 4. 点击「下载 APK」使用浏览器打开 GitHub 的 APK 附件地址；没有 APK 时按钮为「打开发布页」。也可以点「在 GitHub 打开发布页」查看完整说明。
 5. 下载完成后需要手动安装。Android 会校验签名：新 APK 必须由与已安装版本相同的证书签名才能覆盖升级；不同证书只能先卸载再安装（会清除应用数据）。
 
-当前版本为 `1.7.0` 时，只有大于 `1.7.0` 的版本才会提示更新；相同或更旧的版本会显示「已是最新版本」。
+当前版本为 `1.8.0` 时，只有大于 `1.8.0` 的版本才会提示更新；相同或更旧的版本会显示「已是最新版本」。
 
 ## 4. 实现说明
 
@@ -121,7 +121,7 @@ gh release create v1.7.1 dist/kedao-timetable-1.7.1-release.apk \
 | HTTP 404 | 仓库地址拼写错误、仓库不是公开的，或还没有正式发布 Release |
 | HTTP 403 | 网络拦截或 GitHub 未认证 API 限流；稍后再试 |
 | HTTP 401 | 通常是把私有仓库当成了公开源；当前不支持私有仓库 |
-| 无法识别 Release 版本号 | Tag 改成 `v1.7.1` / `1.7.1` 这类数字版本格式 |
+| 无法识别 Release 版本号 | Tag 改成 `v1.8.1` / `1.8.1` 这类数字版本格式 |
 | 已发布新版但显示已是最新 | 确认 Release 已 Publish、未标记 pre-release，tag 版本严格大于当前 `versionName`，且 `Check` 访问的是同一仓库 |
 | 下载后无法覆盖安装 | 新旧 APK 的签名证书不同；需使用同一把 keystore，或卸载旧版（会丢失数据） |
 | 点检查更新一直转圈 | 检查设备网络是否能访问 `api.github.com`；超时会返回错误提示 |

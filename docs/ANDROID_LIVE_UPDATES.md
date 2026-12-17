@@ -2,7 +2,7 @@
 
 课岛使用 Android 16+ 标准 **Live Updates** 通知路径；在系统未提供或用户未允许 Live Updates 时，会自动退化为普通 Android 通知。项目不包含任何厂商专属通知通道。
 
-手动日程的提醒使用独立的 Android 标准通知与「日程提醒」频道，不请求 Live Updates 提升，也不会覆盖当前课程通知。
+手动日程的提醒同样接入这套 Live Updates 路径：使用独立的「日程提醒」频道，在系统允许且设置开启时请求提升，不会覆盖当前课程通知。
 
 > Android 的 Live Updates 不是所有厂商统一外观的“岛”：它是系统对持续通知的 promotion 机制，实际卡片、状态栏 chip、锁屏和 AOD 的展示由系统版本与厂商决定。
 
@@ -18,7 +18,7 @@
 | --- | --- |
 | `notify/LiveUpdates.kt` | 探测 Android 16+ promotion 能力、系统/用户是否允许，提供纯策略函数和系统设置入口 |
 | `notify/CourseNotifier.kt` | 为课程通知设置 ongoing、promotion 请求、短状态文案和原生计时器 |
-| `notify/AgendaEventNotifier.kt` | 手动日程的即将开始/正在进行标准通知、关闭动作与独立频道（不请求 promotion） |
+| `notify/AgendaEventNotifier.kt` | 手动日程的即将开始/正在进行通知、关闭动作、独立频道与 Live Updates 请求 |
 | `data/Models.kt`、`TimetableStore.kt` | 持久化 `liveUpdatesEnabled` 应用开关 |
 | `ui/screens/SettingsScreen.kt` | “系统实时更新”开关、“实时更新授权”行与系统设置入口 |
 | `ui/screens/NotificationDiagnosticsScreen.kt` | 通知测试与诊断、权限状态、实时更新开关、测试通知与说明 |
@@ -38,7 +38,7 @@
   - 上课中：`setUsesChronometer(true)`、`setChronometerCountDown(false)`，从上课时间开始正计时。
 - 在课前/上课中阶段切换时复用同一个通知 ID；下课闹钟取消它。
 - 通知附带「关闭提醒」动作，只取消当前通知、不删除课程；该动作不会影响 promotion 资格。
-- 手动日程的提醒由 `AgendaEventNotifier` 单独发布：开始前与开始时为普通标准通知，结束闹钟取消；日程开始通知是 ongoing 的持续通知，但不会设置 promotion 请求。
+- 手动日程的提醒由 `AgendaEventNotifier` 单独发布并使用同一套 promotion 策略：开始前通知请求提升后使用系统原生倒计时，开始后切换为正计时；结束闹钟取消。不满足条件时仍为普通通知。
 
 Android 16 的 `setRequestPromotedOngoing` 和 `setShortCriticalText` 兼容方法由 AndroidX Core `1.17.0` 提供，AndroidX 的 minCompileSdk 为 36，因此项目将 compile/target SDK 提升到了 36。
 
@@ -66,7 +66,7 @@ NotificationManager.canPostPromotedNotifications()
 
 - **课程与日程提醒**：总开关，控制课程和手动日程的全部提醒；关闭后课程闹钟、日程闹钟和当前通知都会取消。
 - **提前提醒**：设置提前分钟数，同时作用于课程和手动日程。
-- **系统实时更新**：控制课程通知是否请求 Android Live Updates。低于 Android 16 的设备上该开关显示为不可用。
+- **系统实时更新**：控制课程与日程通知是否请求 Android Live Updates。低于 Android 16 的设备上该开关显示为不可用。
 - **实时更新授权**：显示系统是否允许课岛使用 Live Updates，点击打开系统设置（不可用时回退到应用通知设置或系统应用详情）。
 - **通知测试与诊断**：显示 Android Live Updates、系统授权、应用开关、通知权限和精准闹钟状态，并可发送一条 10 分钟倒计时测试通知。
 
@@ -87,7 +87,8 @@ NotificationManager.canPostPromotedNotifications()
 - 关闭应用内「系统实时更新」后发送同一测试通知：
   - `flags=0`
   - 不再请求 promotion，回退为标准通知，正文仍是静态“N 分钟后上课”。
-- Release（R8 + 资源压缩）构建也在 Android 16.1 上重现了 `PROMOTED_ONGOING`；1.3.1–1.5.0 release 的课程测试通知仍带有 `PROMOTED_ONGOING`。
+- Release（R8 + 资源压缩）构建也在 Android 16.1 上重现了 `PROMOTED_ONGOING`；1.3.1–1.7.0 release 的课程测试通知仍带有 `PROMOTED_ONGOING`。
+- 自 1.8.0 起，手动日程通知复用同一套 `LiveUpdates.shouldRequestPromotion` 判定与 promotion builder 字段；本次 1.8.0 构建通过编译和单元测试，日程通知的运行时 promotion 标记未在真机或模拟器上复验。
 
 ### Android 12 模拟器
 

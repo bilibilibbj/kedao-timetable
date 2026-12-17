@@ -98,12 +98,22 @@ class ReminderReceiver : BroadcastReceiver() {
         when (type) {
             ReminderType.LEAD -> {
                 if (now < AgendaReminderPlanner.startMillis(event)) {
-                    AgendaEventNotifier.notifyLead(context.applicationContext, event, now)
+                    AgendaEventNotifier.notifyLead(
+                        context.applicationContext,
+                        event,
+                        now,
+                        settings.liveUpdatesEnabled,
+                    )
                 }
             }
             ReminderType.START -> {
                 if (now < AgendaReminderPlanner.endMillis(event)) {
-                    AgendaEventNotifier.notifyStart(context.applicationContext, event, now)
+                    AgendaEventNotifier.notifyStart(
+                        context.applicationContext,
+                        event,
+                        now,
+                        settings.liveUpdatesEnabled,
+                    )
                 }
             }
             ReminderType.END -> {
