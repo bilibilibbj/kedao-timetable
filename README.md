@@ -10,12 +10,12 @@
 
 ## 界面预览
 
-截图来自 Android 12 模拟器（API 31）和 Android 16.1 模拟器（API 36.1）；节次设置、时间选择、今日日程、日程提醒、启动页面、更新检查、提醒可靠性、通知诊断、AI 识别设置与识别方式使用 Android 16.1，部分页面使用应用内置的示例课表。数据与截图均为演示用途。
+以下界面预览截图全部重拍自同一台真机：**Xiaomi 14（23127PN0CC，HyperOS 4.0.2.0，1200×2670）**，使用应用内置示例课表；「小组讨论」日程和课程测试通知是为演示提醒而创建/发送的演示数据。通知栏截图均已裁剪，**只保留课岛自己的通知**，不包含其他应用或系统通知。日期、时间、状态栏与系统通知样式以该真机实际显示为准；数据与截图均为演示用途。
 
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/02-timetable.png" width="250" alt="周课表"><br/>周课表</td>
-    <td align="center"><img src="docs/screenshots/04-today.png" width="250" alt="今日"><br/>今日与正在上课</td>
+    <td align="center"><img src="docs/screenshots/04-today.png" width="250" alt="今日与下一节"><br/>今日与下一节</td>
     <td align="center"><img src="docs/screenshots/05-course-detail.png" width="250" alt="课程详情"><br/>课程详情</td>
   </tr>
   <tr>
@@ -39,7 +39,7 @@
     <td align="center"><img src="docs/screenshots/18-ai-recognition-method.png" width="250" alt="本地 OCR / AI 识别"><br/>本地 OCR / AI 识别</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/21-agenda-reminder.png" width="250" alt="手动日程提醒通知"><br/>手动日程 · 开始前提醒</td>
+    <td align="center"><img src="docs/screenshots/21-agenda-reminder.png" width="360" alt="手动日程提醒通知"><br/>手动日程 · 开始前提醒</td>
     <td align="center"><img src="docs/screenshots/16-add-agenda.png" width="250" alt="添加日程与提醒提示"><br/>添加日程 · 提醒提示</td>
     <td align="center"><img src="docs/screenshots/22-startup-page-setting.png" width="250" alt="打开后显示页面设置"><br/>打开后显示 · 课表 / 今日</td>
   </tr>
@@ -50,13 +50,13 @@
   </tr>
 </table>
 
-Android 16.1 上由系统提升的 Live Updates 测试通知（同时可见可选的提醒守护）：
+真机上由 Android Live Updates 提升的课程测试通知（仅截取课岛通知卡片，已裁剪掉其他通知）：
 
-<img src="docs/screenshots/12-live-update-notification.png" width="300" alt="Android Live Updates 测试通知">
+<img src="docs/screenshots/12-live-update-notification.png" width="560" alt="Android Live Updates 测试通知">
 
-展开通知会单独显示任课教师与上课地点；地点未填写时显示「未填写」：
+展开通知会显示任课教师与上课地点（特写；地点未填写时显示「未填写」）：
 
-<img src="docs/screenshots/19-notification-location.png" width="300" alt="通知显示上课地点">
+<img src="docs/screenshots/19-notification-location.png" width="560" alt="通知显示上课地点">
 
 其他截图：[空状态](docs/screenshots/01-empty.png) · [当前时段课表](docs/screenshots/03-timetable-current.png) · [添加日程表单](docs/screenshots/16-add-agenda.png) · [全部截图](docs/screenshots/)。
 
@@ -115,7 +115,7 @@ Android 16.1 上由系统提升的 Live Updates 测试通知（同时可见可�
 
 开始前会按「提前提醒」设置发送日程通知（测试场景）：
 
-<img src="docs/screenshots/21-agenda-reminder.png" width="300" alt="手动日程提醒通知">
+<img src="docs/screenshots/21-agenda-reminder.png" width="560" alt="手动日程提醒通知">
 
 ### 上课提醒
 
@@ -217,7 +217,7 @@ keyPassword=...
 
 ## 已验证内容
 
-验证环境：Android 12（API 31）Google APIs x86_64 模拟器（1080×1920）和 Android 16.1（API 36.1）Google APIs x86_64 模拟器（1080×2400）。系统语言为英文，验证了应用内强制中文资源的效果。
+验证环境：Android 12（API 31）Google APIs x86_64 模拟器（1080×1920）和 Android 16.1（API 36.1）Google APIs x86_64 模拟器（1080×2400）。系统语言为英文，验证了应用内强制中文资源的效果。另在 Xiaomi 14 真机（23127PN0CC，HyperOS 4.0.2.0，1200×2670）上重拍全部界面预览，并复验 Live Updates、通知地点与日程提醒。
 
 - 54 项 JVM 单元测试全部通过（`ScheduleLogicTest` 5 项、`ParserTest` 25 项、`LiveUpdatesTest` 2 项、`PeriodAndAgendaTest` 4 项、`AiCourseParserTest` 5 项、`AgendaReminderPlannerTest` 5 项、`StartupTabTest` 3 项、`UpdateCheckerTest` 5 项）。
 - Debug 与 Release（R8 + 资源压缩）均构建成功；最终 1.7.0 release APK 已使用同一把 release 证书签名，并在 Android 16.1 上从 1.6.0 直接覆盖升级、启动和数据验证通过。
@@ -229,9 +229,10 @@ keyPassword=...
 - 教务示例页导入：1.2.0 release 上内置示例页识别出 18 门课程；1.3.0 对表格解析的改动由单元测试和真实页面集成验证覆盖。
 - 正方教务页面：用导出的「个人课表查询」HTML 做页面提取脚本 + 本地解析的集成验证，得到 20 门课程、0 条警告；课程名、周次、地点、教师均正确，页脚「其它课程」没有混入。
 - 示例图片 OCR：1.3.0 构建上本地 OCR 仍识别出 14 门课程（含“节次由位置推断”的提示）；示例课程名中的个别 OCR 错字属于正常现象，可在核对页修改。
-- 通知地点：1.3.1 在 Android 16.1 上发送测试通知后，`dumpsys notification` 的 `android.text` 为 `即将上课 · 时间 · 教A-101`，`android.bigText` 包含 `任课教师：张明`、`上课地点：教A-101`、`即将上课 · 时间`；通知栏截图见 [19-notification-location.png](docs/screenshots/19-notification-location.png)。
+- 通知地点：1.3.1 在 Android 16.1 上发送测试通知后，`dumpsys notification` 的 `android.text` 为 `即将上课 · 时间 · 教A-101`，`android.bigText` 包含 `任课教师：张明`、`上课地点：教A-101`、`即将上课 · 时间`；当前真机通知特写见 [19-notification-location.png](docs/screenshots/19-notification-location.png)。
 - 时间选择：1.4.0 在 Android 16.1 上验证了节次时间行的开始/结束时间按钮、Material 3 时钟对话框、键盘切换、取消/确定以及“开始时间必须早于结束时间”的校验；截图见 [20-time-picker.png](docs/screenshots/20-time-picker.png)。
-- 手动日程提醒（1.5.0，无课程、仅有日程的数据）：仅保存一条 04:30–05:30 的测试日程后，`dumpsys alarm` 出现 04:15（提前 15 分钟）、04:30、05:30 三个日程闹钟；04:15 收到「还有 15 分钟」通知，04:30 更新为 ongoing 的「正在进行」通知，05:30 通知自动消失且活动日程通知集合清空。通知频道为 `agenda_reminders_v1`，`android.title=Reminder test`、`android.text` 分别包含提前分钟数/时间与「日程开始」；截图见 [21-agenda-reminder.png](docs/screenshots/21-agenda-reminder.png)。
+- 手动日程提醒（1.5.0，无课程、仅有日程的模拟器历史验证）：仅保存一条 04:30–05:30 的测试日程后，`dumpsys alarm` 出现 04:15（提前 15 分钟）、04:30、05:30 三个日程闹钟；04:15 收到「还有 15 分钟」通知，04:30 更新为 ongoing 的「正在进行」通知，05:30 通知自动消失且活动日程通知集合清空。通知频道为 `agenda_reminders_v1`，`android.title=Reminder test`、`android.text` 分别包含提前分钟数/时间与「日程开始」。
+- 真机界面与通知（1.7.0，Xiaomi 14 / HyperOS 4.0.2.0）：全部 23 张界面预览统一改为真机重拍；发送课程测试通知后系统 flags 为 `ONGOING_EVENT|PROMOTED_ONGOING`，真机通知显示「任课教师：张明」「上课地点：教A-101」；保存 13:30–14:30 的「小组讨论」日程后，13:15 收到「还有 10 分钟」的日程提醒（`android.text=10 分钟后开始 · 13:30 – 14:30`）。两条通知截图都只截取课岛自己的通知卡片，不含系统通知或其他应用通知；截图见 [12-live-update-notification.png](docs/screenshots/12-live-update-notification.png) 与 [21-agenda-reminder.png](docs/screenshots/21-agenda-reminder.png)。
 - 启动页面（1.6.0）：首次升级沿用默认值「课表」；在设置 → 启动与外观 → 打开后显示中选「今日」后，强制停止并重新启动会直接进入「今日」页；停在设置页时按 Home 再从桌面图标重新打开，也会进入「今日」页；切回「课表」后冷启动与桌面重开都回到周课表。`startupTab` 写入设置的 JSON 持久化；携带 `kedao_open_tab=today` 的通知意图在冷启动和运行中均优先打开「今日」，验证了通知入口不受启动页面设置影响。截图见 [22-startup-page-setting.png](docs/screenshots/22-startup-page-setting.png)。
 - GitHub 更新检查（1.7.0）：在 Android 16.1 设置中填写公开测试仓库 `2dust/v2rayNG` 后，真实请求 GitHub API，发现最新正式版本 2.3.15（当前 1.7.0），正确展示版本号、发布日期、更新说明与「下载 APK / 在 GitHub 打开发布页」；点击「下载 APK」后 Chrome 打开的地址为 `https://github.com/2dust/v2rayNG/releases/download/2.3.15/v2rayNG_2.3.15-fdroid_arm64-v8a.apk`。未设置更新源时会先弹出配置弹窗，保存后 `githubRepo` 持久化并在之后直接检查。
 - 移除厂商专属通知：1.4.0 的 `dumpsys notification` 不再包含 `miui.focus.*` 扩展，通知仅使用 Android 标准构建；测试通知仍为 `ONGOING_EVENT|PROMOTED_ONGOING`。

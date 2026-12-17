@@ -64,12 +64,17 @@
 - **电池优化**：点击「电池优化」弹出系统确认框；选择 Allow 后，设置页状态从“未放行”变为“已放行”，`dumpsys deviceidle whitelist` 包含 `com.kedao.timetable`。
 - **关闭动作**：在通知栏点击「关闭提醒」后，通知 ID 4101 消失。
 - **Live Updates**：带关闭动作的 release 通知仍被系统标记为 `ONGOING_EVENT|PROMOTED_ONGOING`，extras 保留 promotion 请求。
-- **通知地点（1.3.1）**：测试通知的 `android.text` 为 `即将上课 · 时间 · 教A-101`，`android.bigText` 包含 `任课教师：张明`、`上课地点：教A-101`、`即将上课 · 时间`；通知栏截图见 [19-notification-location.png](screenshots/19-notification-location.png)。
+- **通知地点（1.3.1）**：测试通知的 `android.text` 为 `即将上课 · 时间 · 教A-101`，`android.bigText` 包含 `任课教师：张明`、`上课地点：教A-101`、`即将上课 · 时间`；当前 1.7.0 真机通知特写见 [19-notification-location.png](screenshots/19-notification-location.png)（只包含课岛通知）。
 - **日程提醒（1.5.0，无课程、仅一条 04:30–05:30 日程）**：
   - 保存后 `dumpsys alarm` 出现 04:15（提前 15 分钟）、04:30、05:30 三个闹钟；未授权精准闹钟时首个闹钟出现了约 1 分钟窗口，授权后显示 `window=0 exactAllowReason=permission`。
   - 04:15 发出「还有 15 分钟」标准通知：`channel=agenda_reminders_v1`、`android.title=Reminder test`、`android.text=15 分钟后开始 · 04:30 – 05:30`、`flags=0`。
   - 04:30 更新为 `flags=ONGOING_EVENT|ONLY_ALERT_ONCE` 的持续通知，`android.text=日程开始 · 04:30 – 05:30`，`android.subText=正在进行`。
   - 05:30 通知自动取消，`active_keys` 集合清空；该通知没有 promotion 标记。
+
+### Xiaomi 14 真机（HyperOS 4.0.2.0，1.7.0）
+
+- 课程测试通知被系统标记为 `ONGOING_EVENT|PROMOTED_ONGOING`，通知栏显示任课教师、上课地点与上课时间；截图只截取课岛通知卡片，不含系统通知或其他应用通知（见 [12-live-update-notification.png](screenshots/12-live-update-notification.png)、[19-notification-location.png](screenshots/19-notification-location.png)）。
+- 13:30–14:30 的「小组讨论」日程在 13:15 发出提前提醒：`android.title=小组讨论`、`android.text=10 分钟后开始 · 13:30 – 14:30`；截图见 [21-agenda-reminder.png](screenshots/21-agenda-reminder.png)（仅截取课岛通知卡片）。
 
 ### Android 12（API 31）
 
