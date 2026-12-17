@@ -37,7 +37,7 @@
   <tr>
     <td align="center" width="250"><img src="docs/screenshots/16-add-agenda.png?v=20261217" width="250" alt="添加日程"><br/>添加日程</td>
     <td align="center" width="250"><img src="docs/screenshots/22-startup-page-setting.png?v=20261217" width="250" alt="打开后显示设置"><br/>启动页面设置</td>
-    <td align="center" width="250"><img src="docs/screenshots/23-github-update-source.png?v=20261217" width="250" alt="GitHub 更新源设置"><br/>GitHub 更新源</td>
+    <td align="center" width="250"><img src="docs/screenshots/03-timetable-current.png?v=20261217" width="250" alt="当前时段课表"><br/>当前时段课表</td>
   </tr>
 </table>
 
