@@ -39,6 +39,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -82,11 +83,15 @@ import com.kedao.timetable.notify.LiveUpdates
 import com.kedao.timetable.ui.components.IslandMark
 import com.kedao.timetable.ui.components.rememberResumeTick
 import com.kedao.timetable.update.UpdateChecker
+import com.kedao.timetable.update.UpdateDownloader
 import com.kedao.timetable.update.UpdateProvider
 import com.kedao.timetable.update.UpdateResult
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -122,6 +127,7 @@ fun SettingsScreen(
     var updateDialog by remember { mutableStateOf<UpdateDialogState?>(null) }
     var repoInput by remember { mutableStateOf("") }
     var repoError by remember { mutableStateOf<String?>(null) }
+    var updateDownloadJob by remember { mutableStateOf<Job?>(null) }
     val defaultGitcodeRepo = if (BuildConfig.GITCODE_OWNER.isNotBlank() && BuildConfig.GITCODE_REPO.isNotBlank()) {
         "${BuildConfig.GITCODE_OWNER}/${BuildConfig.GITCODE_REPO}"
     } else {
@@ -134,6 +140,55 @@ fun SettingsScreen(
     }
     val effectiveGitcodeRepo = vm.settings.gitcodeRepo.trim().ifBlank { defaultGitcodeRepo }
     val effectiveGithubRepo = vm.settings.githubRepo.trim().ifBlank { defaultGithubRepo }
+
+    fun cancelUpdateDownload() {
+        updateDownloadJob?.cancel()
+        updateDownloadJob = null
+    }
+
+    fun startUpdateDownload(version: String, url: String, releaseUrl: String?) {
+        cancelUpdateDownload()
+        val target = UpdateDownloader.apkFile(context, version)
+        UpdateDownloader.cleanupOld(context, keep = target)
+        updateDialog = UpdateDialogState.Downloading(
+            version = version,
+            url = url,
+            releaseUrl = releaseUrl,
+            bytes = 0L,
+            totalBytes = null,
+        )
+        updateDownloadJob = scope.launch {
+            val result = UpdateDownloader.downloadToFile(url, target) { progress ->
+                scope.launch {
+                    val current = updateDialog
+                    if (current is UpdateDialogState.Downloading && current.url == url) {
+                        updateDialog = current.copy(
+                            bytes = progress.bytesRead,
+                            totalBytes = progress.totalBytes,
+                        )
+                    }
+                }
+            }
+            result.fold(
+                onSuccess = { file ->
+                    updateDialog = UpdateDialogState.Downloaded(
+                        version = version,
+                        url = url,
+                        releaseUrl = releaseUrl,
+                        filePath = file.absolutePath,
+                    )
+                },
+                onFailure = { error ->
+                    updateDialog = UpdateDialogState.DownloadFailed(
+                        version = version,
+                        url = url,
+                        releaseUrl = releaseUrl,
+                        message = error.message ?: "下载失败，请重试。",
+                    )
+                },
+            )
+        }
+    }
 
     fun runUpdateCheck(gitcodeRepo: String, githubRepo: String) {
         updateDialog = UpdateDialogState.Checking
@@ -152,7 +207,7 @@ fun SettingsScreen(
                         if (latest.apkUrl == null) {
                             append("\n\n该版本未提供 APK，将打开发布页。")
                         } else {
-                            append("\n\n下载 APK 后请手动安装。新版本需使用与当前应用相同的签名，才能覆盖升级并保留数据。")
+                            append("\n\n点击「下载 APK」将在课岛内直接下载。下载完成后点击「安装 APK」打开系统安装器；首次安装需允许课岛安装未知应用。新版本需使用与当前应用相同的签名，才能覆盖升级并保留数据。")
                         }
                         result.fallbackNote?.let { append("\n\n").append(it) }
                     }
@@ -163,6 +218,7 @@ fun SettingsScreen(
                         releaseUrl = latest.releaseUrl,
                         primaryLabel = if (latest.apkUrl != null) "下载 APK" else "打开发布页",
                         primaryUrl = latest.apkUrl ?: latest.releaseUrl,
+                        downloadVersion = latest.version.takeIf { latest.apkUrl != null },
                     )
                 }
                 is UpdateResult.UpToDate -> UpdateDialogState.Info(
@@ -749,7 +805,7 @@ fun SettingsScreen(
                         if (dialog.provider == UpdateProvider.GITCODE) {
                             "提示：仓库需要公开，并在 update-manifest 发布中上传 latest.json。"
                         } else {
-                            "提示：仓库需要公开，并且已经发布一个正式 Release（标签形如 v1.8.1）。"
+                            "提示：仓库需要公开，并且已经发布一个正式 Release（标签形如 v1.8.2）。"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -785,6 +841,111 @@ fun SettingsScreen(
                 TextButton(onClick = { updateDialog = null }) { Text("取消") }
             },
         )
+        is UpdateDialogState.Downloading -> AlertDialog(
+            onDismissRequest = {
+                cancelUpdateDownload()
+                updateDialog = null
+            },
+            title = { Text("正在下载 ${dialog.version}") },
+            text = {
+                Column {
+                    val total = dialog.totalBytes
+                    val fraction = if (total != null && total > 0L) {
+                        (dialog.bytes.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        null
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Text("正在课岛内下载 APK…", style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    if (fraction != null) {
+                        LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "${formatDownloadBytes(dialog.bytes)} / ${formatDownloadBytes(total ?: 0L)}（${(fraction * 100).roundToInt()}%）",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    } else {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "已下载 ${formatDownloadBytes(dialog.bytes)}",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "下载期间请保持应用打开；取消会删除未完成的文件。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    cancelUpdateDownload()
+                    updateDialog = null
+                }) { Text("取消下载") }
+            },
+        )
+        is UpdateDialogState.Downloaded -> AlertDialog(
+            onDismissRequest = { updateDialog = null },
+            title = { Text("下载完成") },
+            text = {
+                Column {
+                    Text(
+                        "课岛 ${dialog.version} 已下载到应用私有目录。点击「安装 APK」打开系统安装器。",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "首次安装需要允许课岛安装未知应用：若跳转到了系统设置，授权后返回这里再点一次「安装 APK」。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "安装包只保存在本机，不会上传。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    UpdateDownloader.install(context, File(dialog.filePath))
+                }) { Text("安装 APK") }
+            },
+            dismissButton = {
+                TextButton(onClick = { updateDialog = null }) { Text("稍后安装") }
+            },
+        )
+        is UpdateDialogState.DownloadFailed -> AlertDialog(
+            onDismissRequest = { updateDialog = null },
+            title = { Text("下载失败") },
+            text = {
+                Column {
+                    Text(dialog.message, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "未完成的文件已清理，可以重试下载。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    startUpdateDownload(dialog.version, dialog.url, dialog.releaseUrl)
+                }) { Text("重试") }
+            },
+            dismissButton = {
+                TextButton(onClick = { updateDialog = null }) { Text("关闭") }
+            },
+        )
         is UpdateDialogState.Info -> AlertDialog(
             onDismissRequest = { updateDialog = null },
             title = { Text(dialog.title) },
@@ -815,8 +976,13 @@ fun SettingsScreen(
                 when {
                     dialog.primaryLabel != null && dialog.primaryUrl != null -> {
                         TextButton(onClick = {
-                            openExternalUrl(context, dialog.primaryUrl)
-                            updateDialog = null
+                            val downloadVersion = dialog.downloadVersion
+                            if (downloadVersion != null) {
+                                startUpdateDownload(downloadVersion, dialog.primaryUrl, dialog.releaseUrl)
+                            } else {
+                                openExternalUrl(context, dialog.primaryUrl)
+                                updateDialog = null
+                            }
                         }) { Text(dialog.primaryLabel) }
                     }
                     dialog.canRetry -> {
@@ -1189,6 +1355,28 @@ private fun StartupOption(
 private sealed interface UpdateDialogState {
     data object Checking : UpdateDialogState
     data class RepoEditor(val provider: UpdateProvider, val current: String) : UpdateDialogState
+    data class Downloading(
+        val version: String,
+        val url: String,
+        val releaseUrl: String?,
+        val bytes: Long,
+        val totalBytes: Long?,
+    ) : UpdateDialogState
+
+    data class Downloaded(
+        val version: String,
+        val url: String,
+        val releaseUrl: String?,
+        val filePath: String,
+    ) : UpdateDialogState
+
+    data class DownloadFailed(
+        val version: String,
+        val url: String,
+        val releaseUrl: String?,
+        val message: String,
+    ) : UpdateDialogState
+
     data class Info(
         val title: String,
         val message: String,
@@ -1196,8 +1384,18 @@ private sealed interface UpdateDialogState {
         val releaseUrl: String? = null,
         val primaryLabel: String? = null,
         val primaryUrl: String? = null,
+        val downloadVersion: String? = null,
         val canRetry: Boolean = false,
     ) : UpdateDialogState
+}
+
+private fun formatDownloadBytes(bytes: Long): String {
+    val safe = bytes.coerceAtLeast(0L)
+    return if (safe >= 1024L * 1024L) {
+        String.format(Locale.US, "%.1f MB", safe / (1024.0 * 1024.0))
+    } else {
+        "${(safe / 1024L).coerceAtLeast(1L)} KB"
+    }
 }
 
 private fun openExternalUrl(context: Context, url: String) {

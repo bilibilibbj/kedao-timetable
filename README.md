@@ -55,17 +55,17 @@
 - **今日手动日程**：创建学习、取快递、面试等日程；按提前提醒时间在开始前通知、开始时更新为进行中、结束时收起；支持 Android 16+ Live Updates。
 - **提醒**：课程与日程共用提醒设置，支持高优先级闹钟、7 天滚动窗口、2 小时兜底重排、可选后台守护和「关闭提醒」动作。
 - **Android 16+ Live Updates**：课程与日程通知都可请求系统提升为持续通知，使用原生倒计时 / 正计时；不支持时自动回退为普通通知。
-- **启动与更新**：可设置打开课岛时进入「课表」或「今日」；检查更新优先读取 GitCode 更新清单，GitCode 不可用时自动回退 GitHub Releases，并打开对应下载页。
+- **启动与更新**：可设置打开课岛时进入「课表」或「今日」；检查更新优先读取 GitCode 更新清单，GitCode 不可用时自动回退 GitHub Releases。APK 在课岛内直接下载，完成后调用系统安装器安装。
 - **本地优先**：课表、日程、设置均保存在本机；不保存教务账号密码，不上传课表；AI 识别仅在你选择时把图片发送给你配置的服务商。
 
 ## 下载安装
 
-- 下载：[GitCode Releases](https://gitcode.com/baibaijun/kedao-timetable/releases/tag/v1.8.1) · [GitHub Releases（备用）](https://github.com/bilibilibbj/kedao-timetable/releases/tag/v1.8.1)
+- 下载：[GitCode Releases](https://gitcode.com/baibaijun/kedao-timetable/releases/tag/v1.8.2) · [GitHub Releases（备用）](https://github.com/bilibilibbj/kedao-timetable/releases/tag/v1.8.2)
 - 源码：[GitCode](https://gitcode.com/baibaijun/kedao-timetable) · [GitHub](https://github.com/bilibilibbj/kedao-timetable)
-- 当前版本：`1.8.1`（`versionCode 12`）
+- 当前版本：`1.8.2`（`versionCode 13`）
 - 系统要求：Android 8.0 及以上（`minSdk 26`，`targetSdk 36`）
 - 大小：约 43.8 MB
-- APK SHA-256：`3006D04FE6A7445FECBFF21960F1846043019B8274CC32B04190E67FA3EAD69D`
+- APK SHA-256：`74C60F9846C5739DE18331D1F03680AA35F06F98B60F3AD44768FD37D563D6D6`
 
 APK 使用 release 证书签名（证书 SHA-256：`F5:B0:7C:A3:84:86:0E:C1:81:F8:44:C3:4E:6C:63:EF:53:D4:78:80:64:B4:36:9B:42:0C:33:87:3D:BF:0C:98`）。同一证书的版本可直接覆盖升级；若设备上是其他证书签名的旧版，需先卸载。
 
@@ -96,6 +96,7 @@ APK 使用 release 证书签名（证书 SHA-256：`F5:B0:7C:A3:84:86:0E:C1:81:F
 - **明文 HTTP**：为兼容部分老旧教务站点，WebView 允许 HTTP；建议优先使用 HTTPS。
 - **APK 体积**：离线 OCR 模型使 release APK 约 45.9 MB。
 - **更新源可用性**：优先 GitCode，GitCode 不可用时自动回退 GitHub；两者都不可用或被网络阻断时无法检查更新。
+- **应用内更新**：APK 下载到应用私有目录，下载期间需保持应用打开；安装时需允许课岛安装未知应用，最终由 Android 系统安装器校验签名并覆盖升级。
 
 ## 项目结构
 
