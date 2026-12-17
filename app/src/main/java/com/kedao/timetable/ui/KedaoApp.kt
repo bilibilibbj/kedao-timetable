@@ -264,7 +264,17 @@ fun KedaoApp(vm: AppViewModel) {
                 val eventId = entry.arguments?.getString("eventId")
                 val event = vm.events.firstOrNull { it.id == eventId }
                 if (event == null) {
-                    LaunchedEffect(Unit) { navController.popBackStack() }
+                    // Deleting the event makes it disappear from vm.events; return to
+                    // MAIN exactly once from here. onDelete must not pop as well, or a
+                    // second pop removes MAIN itself and leaves a blank/black screen.
+                    LaunchedEffect(Unit) {
+                        if (!navController.popBackStack(Routes.MAIN, inclusive = false)) {
+                            navController.navigate(Routes.MAIN) {
+                                popUpTo(0) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    }
                 } else {
                     AgendaEventEditScreen(
                         initial = event,
@@ -278,7 +288,7 @@ fun KedaoApp(vm: AppViewModel) {
                         onDelete = {
                             vm.deleteEvent(event.id)
                             vm.postMessage("已删除日程")
-                            navController.popBackStack()
+                            // The event == null branch above pops back to MAIN once.
                         },
                         onBack = { navController.popBackStack() },
                     )

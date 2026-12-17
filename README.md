@@ -60,12 +60,12 @@
 
 ## 下载安装
 
-- 下载：[GitCode Releases](https://gitcode.com/baibaijun/kedao-timetable/releases/tag/v1.8.3) · [GitHub Releases（备用）](https://github.com/bilibilibbj/kedao-timetable/releases/tag/v1.8.3)
+- 下载：[GitCode Releases](https://gitcode.com/baibaijun/kedao-timetable/releases/tag/v1.8.4) · [GitHub Releases（备用）](https://github.com/bilibilibbj/kedao-timetable/releases/tag/v1.8.4)
 - 源码：[GitCode](https://gitcode.com/baibaijun/kedao-timetable) · [GitHub](https://github.com/bilibilibbj/kedao-timetable)
-- 当前版本：`1.8.3`（`versionCode 14`）
+- 当前版本：`1.8.4`（`versionCode 15`）
 - 系统要求：Android 8.0 及以上（`minSdk 26`，`targetSdk 36`）
 - 大小：约 43.8 MB
-- APK SHA-256：`1F2B64BA813BD281E36E43842571361BEAD29D8F59664E3F719EF23E2B45A3FD`
+- APK SHA-256：`1A2DBEBB98EF6328529C2AE420681A4DA0A08F0DA93914CABD2D3FC402C34649`
 
 APK 使用 release 证书签名（证书 SHA-256：`F5:B0:7C:A3:84:86:0E:C1:81:F8:44:C3:4E:6C:63:EF:53:D4:78:80:64:B4:36:9B:42:0C:33:87:3D:BF:0C:98`）。同一证书的版本可直接覆盖升级；若设备上是其他证书签名的旧版，需先卸载。
 

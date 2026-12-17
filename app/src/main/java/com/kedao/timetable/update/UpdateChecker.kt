@@ -304,7 +304,7 @@ object UpdateChecker {
         val name = json.optString("name").trim()
         val version = tag.ifBlank { name }
         val comparison = compareVersions(currentVersion, version)
-            ?: return Attempt.Failure("无法识别 Release 版本号「$version」。请使用 v1.8.3 这样的标签格式。")
+            ?: return Attempt.Failure("无法识别 Release 版本号「$version」。请使用 v1.8.4 这样的标签格式。")
         val releaseUrl = json.optString("html_url").trim().ifBlank {
             "https://github.com/${repo.slug}/releases/tag/$tag"
         }
