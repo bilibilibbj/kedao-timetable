@@ -118,7 +118,7 @@ git push gitcode v1.8.1
 2. 在 GitCode 的 `update-manifest` Release 中替换 `latest.json`：
    - 先删除旧的 `latest.json` 附件；
    - 再上传新的同名文件。GitCode 对同名附件可能保留旧字节，所以顺序很重要。
-   - 该 Release 保持预发布（pre-release），避免被误当成应用最新版本。
+   - 该 Release 保持预发布（pre-release），标题明确写「更新清单」。GitCode 的 `/releases/latest` API 仍可能把它排在最前；课岛不调用这个 API，而是始终读取固定附件地址，因此不受影响。
 3. 确认下面的地址返回新的 JSON（可用浏览器匿名访问）：
 
 ```text

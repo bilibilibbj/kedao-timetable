@@ -60,7 +60,7 @@
 
 ## 下载安装
 
-- 下载：[GitCode Releases](https://gitcode.com/baibaijun/kedao-timetable/releases) · [GitHub Releases（备用）](https://github.com/bilibilibbj/kedao-timetable/releases)
+- 下载：[GitCode Releases](https://gitcode.com/baibaijun/kedao-timetable/releases/tag/v1.8.1) · [GitHub Releases（备用）](https://github.com/bilibilibbj/kedao-timetable/releases/tag/v1.8.1)
 - 源码：[GitCode](https://gitcode.com/baibaijun/kedao-timetable) · [GitHub](https://github.com/bilibilibbj/kedao-timetable)
 - 当前版本：`1.8.1`（`versionCode 12`）
 - 系统要求：Android 8.0 及以上（`minSdk 26`，`targetSdk 36`）
