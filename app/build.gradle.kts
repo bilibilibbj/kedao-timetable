@@ -39,8 +39,8 @@ android {
         applicationId = "com.kedao.timetable"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "1.9.0"
+        versionCode = 18
+        versionName = "1.9.2"
         buildConfigField("String", "GITHUB_OWNER", "\"$githubOwner\"")
         buildConfigField("String", "GITHUB_REPO", "\"$githubRepo\"")
         buildConfigField("String", "GITCODE_OWNER", "\"$gitcodeOwner\"")

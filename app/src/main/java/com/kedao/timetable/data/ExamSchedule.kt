@@ -30,11 +30,16 @@ fun Course.examSummaryLabel(): String? =
 
 fun Course.hasExamSchedule(): Boolean = examDateTimeLabel() != null
 
-/** Returns a user-facing error, or null when the exam date/time inputs are valid. */
+/**
+ * Returns a user-facing error, or null when the inputs are valid. Only the exam date
+ * is required; start/end times are optional. An end time requires a start time.
+ */
 fun validateExamSchedule(date: String, start: String, end: String): String? {
     if (date.isBlank()) return "请选择考试日期。"
     if (runCatching { LocalDate.parse(date) }.isFailure) return "考试日期格式不正确。"
-    if (start.isBlank()) return "请选择开始时间。"
+    if (start.isBlank()) {
+        return if (end.isNotBlank()) "设置结束时间前请先选择开始时间。" else null
+    }
     val startTime = runCatching { LocalTime.parse(start) }.getOrNull()
         ?: return "开始时间格式不正确。"
     if (end.isNotBlank()) {

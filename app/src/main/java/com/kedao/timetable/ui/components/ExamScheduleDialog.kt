@@ -106,7 +106,7 @@ fun ExamScheduleDialog(
                     Spacer(Modifier.width(10.dp))
                     Column(horizontalAlignment = Alignment.Start) {
                         Text(
-                            "考试日期",
+                            "考试日期（必填）",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -123,7 +123,7 @@ fun ExamScheduleDialog(
                 ) {
                     ExamTimeButton(
                         label = "开始时间",
-                        value = start.ifBlank { "选择时间" },
+                        value = start.ifBlank { "选填" },
                         onClick = { editingTime = ExamTimeField.START },
                         modifier = Modifier.weight(1f),
                     )
@@ -134,14 +134,29 @@ fun ExamScheduleDialog(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                if (end.isNotBlank()) {
-                    TextButton(
-                        onClick = {
-                            end = ""
-                            error = null
-                        },
-                        modifier = Modifier.align(Alignment.End),
-                    ) { Text("清除结束时间") }
+                if (start.isNotBlank() || end.isNotBlank()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        if (start.isNotBlank()) {
+                            TextButton(
+                                onClick = {
+                                    start = ""
+                                    end = ""
+                                    error = null
+                                },
+                            ) { Text("清除时间") }
+                        }
+                        if (end.isNotBlank()) {
+                            TextButton(
+                                onClick = {
+                                    end = ""
+                                    error = null
+                                },
+                            ) { Text("清除结束时间") }
+                        }
+                    }
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(

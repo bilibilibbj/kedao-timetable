@@ -52,7 +52,7 @@
 - **教务系统导入**：内置 WebView 登录学校教务，打开课表结果页后识别当前页面。适配新版正方教务（zftal）表格与常见字段格式，结果可逐条核对、修改后导入。
 - **图片识别**：从相册选图或使用示例图片。默认使用打包在 APK 内的 **ML Kit 中文 OCR**，离线运行；也可选择 **AI 识别**，填写兼容 OpenAI 的视觉模型服务商、模型和 API Key。
 - **课表与课程**：周课表 / 今日双视图、周次切换、课程增删改与详情；节次默认 11 节（08:00–21:55），可调整 1–12 节及每节起止时间。
-- **所有课程与考试时间**：在设置页点击顶部「课岛」卡片可进入全部课程列表；点击任一课程查看详情，并可添加、修改或清除考试日期、开始 / 结束时间和考试地点。
+- **所有课程与考试时间**：在设置页点击顶部「课岛」卡片可进入全部课程列表；点击任一课程查看详情，并可添加、修改或清除考试时间。考试日期必填，开始 / 结束时间与考试地点选填。
 - **今日手动日程**：创建学习、取快递、面试等日程；按提前提醒时间在开始前通知、开始时更新为进行中、结束时收起；支持 Android 16+ Live Updates。
 - **提醒**：课程与日程共用提醒设置，支持高优先级闹钟、7 天滚动窗口、2 小时兜底重排、可选后台守护和「关闭提醒」动作。
 - **Android 16+ Live Updates**：课程与日程通知都可请求系统提升为持续通知，使用原生倒计时 / 正计时；不支持时自动回退为普通通知。
@@ -61,12 +61,12 @@
 
 ## 下载安装
 
-- 下载：[GitCode Releases](https://gitcode.com/baibaijun/kedao-timetable/releases/tag/v1.9.0) · [GitHub Releases（备用）](https://github.com/bilibilibbj/kedao-timetable/releases/tag/v1.9.0)
+- 下载：[GitCode Releases](https://gitcode.com/baibaijun/kedao-timetable/releases/tag/v1.9.2) · [GitHub Releases（备用）](https://github.com/bilibilibbj/kedao-timetable/releases/tag/v1.9.2)
 - 源码：[GitCode](https://gitcode.com/baibaijun/kedao-timetable) · [GitHub](https://github.com/bilibilibbj/kedao-timetable)
-- 当前版本：`1.9.0`（`versionCode 16`）
+- 当前版本：`1.9.2`（`versionCode 18`）
 - 系统要求：Android 8.0 及以上（`minSdk 26`，`targetSdk 36`）
 - 大小：约 43.8 MB
-- APK SHA-256：`DDEF72DD65DC3B61B9F515DC860DA739CE5AF7047D449BD6259C60AE876C12F2`
+- APK SHA-256：`0D61A49F9C84A626015A7DD2B2D54D1E0D7B2BEB0E12E4B17B55A21D100376F0`
 
 APK 使用 release 证书签名（证书 SHA-256：`F5:B0:7C:A3:84:86:0E:C1:81:F8:44:C3:4E:6C:63:EF:53:D4:78:80:64:B4:36:9B:42:0C:33:87:3D:BF:0C:98`）。同一证书的版本可直接覆盖升级；若设备上是其他证书签名的旧版，需先卸载。
 

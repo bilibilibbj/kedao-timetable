@@ -814,7 +814,7 @@ fun SettingsScreen(
                         if (dialog.provider == UpdateProvider.GITCODE) {
                             "提示：仓库需要公开，并在 update-manifest 发布中上传 latest.json。"
                         } else {
-                            "提示：仓库需要公开，并且已经发布一个正式 Release（标签形如 v1.9.0）。"
+                            "提示：仓库需要公开，并且已经发布一个正式 Release（标签形如 v1.9.2）。"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -48,6 +48,10 @@ class ExamScheduleTest {
         assertEquals("2027年1月5日 周二 14:30", singlePoint.examDateTimeLabel())
         assertEquals("2027年1月5日 周二 14:30", singlePoint.examSummaryLabel())
 
+        val dateOnly = base.copy(examDate = "2027-01-05")
+        assertEquals("2027年1月5日 周二", dateOnly.examDateTimeLabel())
+        assertEquals("2027年1月5日 周二", dateOnly.examSummaryLabel())
+
         val malformedDate = base.copy(examDate = "not-a-date", examStart = "09:00")
         assertEquals("not-a-date 09:00", malformedDate.examDateTimeLabel())
     }
@@ -55,9 +59,10 @@ class ExamScheduleTest {
     @Test
     fun `validates exam date and time inputs`() {
         assertEquals("请选择考试日期。", validateExamSchedule("", "09:00", ""))
-        assertEquals("请选择开始时间。", validateExamSchedule("2027-01-05", "", ""))
+        assertEquals("设置结束时间前请先选择开始时间。", validateExamSchedule("2027-01-05", "", "11:00"))
         assertEquals("结束时间必须晚于开始时间。", validateExamSchedule("2027-01-05", "11:00", "09:00"))
         assertEquals("结束时间必须晚于开始时间。", validateExamSchedule("2027-01-05", "09:00", "09:00"))
+        assertNull(validateExamSchedule("2027-01-05", "", ""))
         assertNull(validateExamSchedule("2027-01-05", "09:00", ""))
         assertNull(validateExamSchedule("2027-01-05", "09:00", "11:00"))
     }
