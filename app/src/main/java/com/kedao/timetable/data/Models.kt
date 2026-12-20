@@ -85,6 +85,11 @@ data class Course(
     val weeks: Set<Int>,
     val colorIndex: Int = 0,
     val note: String = "",
+    /** Exam schedule; ISO yyyy-MM-dd / HH:mm strings, blank when not arranged. */
+    val examDate: String = "",
+    val examStart: String = "",
+    val examEnd: String = "",
+    val examLocation: String = "",
 )
 
 /** A manual, non-course schedule entry shown in the 今日 module. */
@@ -147,6 +152,10 @@ data class CourseDraft(
     val weeks: Set<Int> = emptySet(),
     val colorIndex: Int = 0,
     val note: String = "",
+    val examDate: String = "",
+    val examStart: String = "",
+    val examEnd: String = "",
+    val examLocation: String = "",
 )
 
 data class ParsedCourse(
@@ -175,6 +184,10 @@ fun Course.toDraft() = CourseDraft(
     weeks = weeks,
     colorIndex = colorIndex,
     note = note,
+    examDate = examDate,
+    examStart = examStart,
+    examEnd = examEnd,
+    examLocation = examLocation,
 )
 
 fun CourseDraft.toCourse(): Course = Course(
@@ -188,6 +201,10 @@ fun CourseDraft.toCourse(): Course = Course(
     weeks = weeks.toSortedSet(),
     colorIndex = colorIndex,
     note = note.trim(),
+    examDate = examDate,
+    examStart = examStart,
+    examEnd = examEnd,
+    examLocation = examLocation.trim(),
 )
 
 fun ParsedCourse.toDraft() = CourseDraft(

@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -40,6 +42,7 @@ import com.kedao.timetable.R
 import com.kedao.timetable.data.AppSettings
 import com.kedao.timetable.data.Course
 import com.kedao.timetable.data.ScheduleLogic
+import com.kedao.timetable.data.examDateTimeLabel
 import com.kedao.timetable.ui.theme.coursePalette
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,8 +53,10 @@ fun CourseDetailSheet(
     onDismiss: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onSaveExam: (examDate: String, examStart: String, examEnd: String, examLocation: String) -> Unit,
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
+    var showExamEditor by remember { mutableStateOf(false) }
     val palette = coursePalette(course.colorIndex)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -63,6 +68,7 @@ fun CourseDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 22.dp)
                 .navigationBarsPadding(),
@@ -123,6 +129,19 @@ fun CourseDetailSheet(
                 value = course.teacher.ifBlank { "未填写" },
                 muted = course.teacher.isBlank(),
             )
+            val examLabel = course.examDateTimeLabel()
+            val examPlace = course.examLocation.trim()
+            DetailRow(
+                iconRes = R.drawable.ic_event_note,
+                label = "考试时间",
+                value = examLabel ?: "未安排",
+                supporting = when {
+                    examLabel != null && examPlace.isNotBlank() -> "考试地点：$examPlace"
+                    examLabel != null -> "点击下方按钮可修改"
+                    else -> "点击下方按钮添加考试时间"
+                },
+                muted = examLabel == null,
+            )
             if (course.note.isNotBlank()) {
                 DetailRow(
                     iconRes = R.drawable.ic_edit_note,
@@ -131,7 +150,23 @@ fun CourseDetailSheet(
                 )
             }
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(6.dp))
+            OutlinedButton(
+                onClick = { showExamEditor = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(46.dp),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_event_note),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(if (examLabel != null) "修改考试时间" else "添加考试时间")
+            }
+            Spacer(Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = onEdit,
@@ -184,6 +219,21 @@ fun CourseDetailSheet(
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) { Text("取消") }
+            },
+        )
+    }
+
+    if (showExamEditor) {
+        ExamScheduleDialog(
+            course = course,
+            onDismiss = { showExamEditor = false },
+            onSave = { date, start, end, location ->
+                onSaveExam(date, start, end, location)
+                showExamEditor = false
+            },
+            onClear = {
+                onSaveExam("", "", "", "")
+                showExamEditor = false
             },
         )
     }

@@ -25,6 +25,7 @@ import com.kedao.timetable.data.AgendaEvent
 import com.kedao.timetable.data.toDraft
 import com.kedao.timetable.ui.components.AutoUpdateDialog
 import com.kedao.timetable.ui.screens.AgendaEventEditScreen
+import com.kedao.timetable.ui.screens.AllCoursesScreen
 import com.kedao.timetable.ui.screens.CourseEditScreen
 import com.kedao.timetable.ui.screens.EduImportScreen
 import com.kedao.timetable.ui.screens.ImportHubScreen
@@ -50,6 +51,7 @@ object Routes {
     const val EVENT_EDIT = "event/edit/{eventId}"
     const val PERIODS = "periods"
     const val DIAGNOSTICS = "diagnostics"
+    const val ALL_COURSES = "all-courses"
 }
 
 @Composable
@@ -95,6 +97,7 @@ fun KedaoApp(vm: AppViewModel) {
                     },
                     onOpenPeriods = { navController.navigate(Routes.PERIODS) },
                     onOpenDiagnostics = { navController.navigate(Routes.DIAGNOSTICS) },
+                    onOpenAllCourses = { navController.navigate(Routes.ALL_COURSES) },
                 )
             }
 
@@ -297,6 +300,18 @@ fun KedaoApp(vm: AppViewModel) {
 
             composable(Routes.DIAGNOSTICS) {
                 NotificationDiagnosticsScreen(vm = vm, onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.ALL_COURSES) {
+                AllCoursesScreen(
+                    vm = vm,
+                    onBack = { navController.popBackStack() },
+                    onOpenCourseEdit = { id ->
+                        navController.navigate("${Routes.EDIT}/${Uri.encode(id)}")
+                    },
+                    onOpenImport = { navController.navigate(Routes.IMPORT) },
+                    onOpenManualAdd = { navController.navigate(Routes.EDIT) },
+                )
             }
         }
 

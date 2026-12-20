@@ -26,6 +26,7 @@ import com.kedao.timetable.data.demoSnapshot
 import com.kedao.timetable.data.isValid
 import com.kedao.timetable.data.toCourse
 import com.kedao.timetable.data.toDraft
+import com.kedao.timetable.data.validateExamSchedule
 import com.kedao.timetable.ai.AiCourseClient
 import com.kedao.timetable.ocr.MlKitOcrEngine
 import com.kedao.timetable.parser.AiCourseParser
@@ -239,6 +240,37 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             (courses + course).sortedCourses()
         }
         persist(cancelActive = true)
+        return true
+    }
+
+    /**
+     * Updates only the exam schedule of an existing course. Blank date/time clears
+     * the exam; otherwise the date/start/end must be valid. Course reminders are
+     * unrelated, so no alarm reschedule is needed.
+     */
+    fun updateCourseExam(
+        courseId: String,
+        examDate: String,
+        examStart: String,
+        examEnd: String,
+        examLocation: String,
+    ): Boolean {
+        val index = courses.indexOfFirst { it.id == courseId }
+        if (index < 0) return false
+        val date = examDate.trim()
+        val start = examStart.trim()
+        val end = examEnd.trim()
+        val location = examLocation.trim()
+        val clearing = date.isBlank() && start.isBlank() && end.isBlank() && location.isBlank()
+        if (!clearing && validateExamSchedule(date, start, end) != null) return false
+        val updated = courses[index].copy(
+            examDate = date,
+            examStart = start,
+            examEnd = end,
+            examLocation = location,
+        )
+        courses = courses.toMutableList().also { it[index] = updated }.sortedCourses()
+        persist(reschedule = false)
         return true
     }
 

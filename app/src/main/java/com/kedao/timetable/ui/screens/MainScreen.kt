@@ -50,6 +50,7 @@ fun MainScreen(
     onOpenEventEdit: (String) -> Unit,
     onOpenPeriods: () -> Unit,
     onOpenDiagnostics: () -> Unit,
+    onOpenAllCourses: () -> Unit,
 ) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -215,6 +216,7 @@ fun MainScreen(
                     onOpenImport = onOpenImport,
                     onOpenPeriods = onOpenPeriods,
                     onOpenDiagnostics = onOpenDiagnostics,
+                    onOpenAllCourses = onOpenAllCourses,
                 )
             }
         }
@@ -233,6 +235,9 @@ fun MainScreen(
             onDelete = {
                 selectedCourse = null
                 vm.deleteCourse(current.id)
+            },
+            onSaveExam = { date, start, end, location ->
+                vm.updateCourseExam(current.id, date, start, end, location)
             },
         )
     }

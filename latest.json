@@ -1,9 +1,9 @@
 {
-  "version": "1.8.4",
-  "tag": "v1.8.4",
-  "name": "课岛 1.8.4",
-  "notes": "### 本次更新\n- 修复手动日程删除后界面黑屏/空白：删除后只返回一次，正常回到今日页\n- 包含 1.8.3 的每天首次打开自动检查更新\n- 包含 1.8.2 的课岛内 APK 下载与系统安装器调用\n- 更新检查继续优先 GitCode，GitCode 不可用时自动回退 GitHub",
-  "releaseUrl": "https://gitcode.com/baibaijun/kedao-timetable/releases/tag/v1.8.4",
-  "apkUrl": "https://gitcode.com/baibaijun/kedao-timetable/releases/download/v1.8.4/kedao-timetable-1.8.4-release.apk",
-  "publishedAt": "2026-12-17T21:03:40+08:00"
+  "version": "1.9.0",
+  "tag": "v1.9.0",
+  "name": "课岛 1.9.0",
+  "notes": "### 本次更新\n- 设置页顶部「课岛」卡片可点击，进入「所有课程」列表\n- 点击任一课程查看完整详情；课程详情中可添加、修改或清除考试时间\n- 考试时间支持日期、开始时间、可选结束时间与可选考试地点，并显示在课程详情和课程列表\n- 包含每天首次打开自动检查更新、课岛内 APK 下载与 GitCode 优先更新源",
+  "releaseUrl": "https://gitcode.com/baibaijun/kedao-timetable/releases/tag/v1.9.0",
+  "apkUrl": "https://gitcode.com/baibaijun/kedao-timetable/releases/download/v1.9.0/kedao-timetable-1.9.0-release.apk",
+  "publishedAt": "2026-12-20T22:59:21+08:00"
 }

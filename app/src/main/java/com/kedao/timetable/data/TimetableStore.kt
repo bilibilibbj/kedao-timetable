@@ -42,6 +42,10 @@ class TimetableStore(context: Context) {
                     put("weeks", JSONArray(course.weeks.sorted()))
                     put("colorIndex", course.colorIndex)
                     put("note", course.note)
+                    put("examDate", course.examDate)
+                    put("examStart", course.examStart)
+                    put("examEnd", course.examEnd)
+                    put("examLocation", course.examLocation)
                 })
             }
         })
@@ -117,6 +121,10 @@ class TimetableStore(context: Context) {
                     weeks = weeks,
                     colorIndex = json.optInt("colorIndex", autoColorIndex(name)).coerceIn(0, COURSE_COLOR_COUNT - 1),
                     note = json.optString("note"),
+                    examDate = json.optString("examDate"),
+                    examStart = json.optString("examStart"),
+                    examEnd = json.optString("examEnd"),
+                    examLocation = json.optString("examLocation"),
                 )
             }
         }

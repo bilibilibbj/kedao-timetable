@@ -45,6 +45,10 @@ private val CourseDraftSaver = listSaver<CourseDraft, Any>(
             it.weeks.toIntArray(),
             it.colorIndex,
             it.note,
+            it.examDate,
+            it.examStart,
+            it.examEnd,
+            it.examLocation,
         )
     },
     restore = { values ->
@@ -59,6 +63,10 @@ private val CourseDraftSaver = listSaver<CourseDraft, Any>(
             weeks = (values[7] as IntArray).toSet(),
             colorIndex = values[8] as Int,
             note = values[9] as String,
+            examDate = values.getOrNull(10) as? String ?: "",
+            examStart = values.getOrNull(11) as? String ?: "",
+            examEnd = values.getOrNull(12) as? String ?: "",
+            examLocation = values.getOrNull(13) as? String ?: "",
         )
     },
 )

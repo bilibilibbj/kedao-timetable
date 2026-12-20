@@ -102,6 +102,7 @@ fun SettingsScreen(
     onOpenImport: () -> Unit,
     onOpenPeriods: () -> Unit,
     onOpenDiagnostics: () -> Unit,
+    onOpenAllCourses: () -> Unit,
 ) {
     val context = LocalContext.current
     val resumeTick = rememberResumeTick()
@@ -256,7 +257,7 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "brand") {
-            SettingsBrandCard(vm = vm)
+            SettingsBrandCard(vm = vm, onClick = onOpenAllCourses)
         }
 
         item(key = "semester_title") { SectionLabel("学期与作息") }
@@ -813,7 +814,7 @@ fun SettingsScreen(
                         if (dialog.provider == UpdateProvider.GITCODE) {
                             "提示：仓库需要公开，并在 update-manifest 发布中上传 latest.json。"
                         } else {
-                            "提示：仓库需要公开，并且已经发布一个正式 Release（标签形如 v1.8.4）。"
+                            "提示：仓库需要公开，并且已经发布一个正式 Release（标签形如 v1.9.0）。"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1163,13 +1164,16 @@ private fun PrivacyPoint(text: String) {
 }
 
 @Composable
-private fun SettingsBrandCard(vm: AppViewModel) {
+private fun SettingsBrandCard(vm: AppViewModel, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(30.dp),
         color = colors.primaryContainer,
         contentColor = colors.onPrimaryContainer,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(30.dp))
+            .clickable(onClick = onClick),
     ) {
         Row(
             modifier = Modifier.padding(20.dp),
@@ -1204,6 +1208,13 @@ private fun SettingsBrandCard(vm: AppViewModel) {
                 islandColor = colors.onPrimaryContainer,
                 sunColor = colors.tertiary,
                 waveColor = colors.onPrimaryContainer.copy(alpha = 0.4f),
+            )
+            Spacer(Modifier.width(4.dp))
+            Icon(
+                painterResource(R.drawable.ic_chevron_right),
+                contentDescription = "查看所有课程",
+                tint = colors.onPrimaryContainer.copy(alpha = 0.72f),
+                modifier = Modifier.size(22.dp),
             )
         }
     }
