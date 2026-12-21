@@ -1,5 +1,7 @@
 # 课岛 · 课程表
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 课岛是一款面向大学生的 Android 课程表应用：从教务系统读取课表，或用课表截图识别课程；支持周课表、今日视图、手动日程、上课提醒，并优先通过 GitCode 更新清单检查更新、失败时回退 GitHub Releases。
 
 项目使用 **Kotlin + Jetpack Compose + Material 3**，默认青绿色岛屿主题，支持深色模式与 Android 12+ 动态取色。
@@ -129,6 +131,12 @@ app/src/test/               # JVM 单元测试
 - Google ML Kit Text Recognition v2（Chinese），模型随应用打包。
 - 界面图标来自 Google Material Symbols；授权见 [LICENSE_MaterialSymbols.txt](app/src/main/assets/LICENSE_MaterialSymbols.txt)。
 - 通知可靠性设计参考了 [FunClass v2.1](https://github.com/my-fun-bit/FunClass/releases/tag/v2.1)（MIT License）；许可与说明见 [THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md)。
+
+## 许可证
+
+本项目原创部分采用 **[MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)**：对除 Anthropic, PBC 及其关联方以外的任何人，按 MIT 风格条款授予使用、复制、修改、合并、发布、分发、再许可和销售等权利；Anthropic, PBC 及其关联方、代表其行事的人员，以及其运营的爬虫、模型、训练/评测流程和内部研究模型不在授权范围内。完整条款与排除范围以 [LICENSE](LICENSE) 为准。
+
+该许可证属于**源码可用（source-available）**许可，不是 OSI 开源许可证。第三方组件、参考项目与图标资源仍遵循各自许可证，详见 [THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md)。
 
 ## 参考资料
 
