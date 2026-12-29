@@ -1,9 +1,9 @@
 {
-  "version": "1.9.2",
-  "tag": "v1.9.2",
-  "name": "课岛 1.9.2",
-  "notes": "### 本次更新\n- 考试时间只要日期必填；开始时间、结束时间和考试地点均为选填\n- 已有考试时间可选择「清除时间」去掉开始/结束时间，保留日期\n- 只填日期时，课程详情与列表显示考试日期；设置结束时间时需先选择开始时间\n- 包含「所有课程」入口、课程详情与考试时间管理",
-  "releaseUrl": "https://gitcode.com/baibaijun/kedao-timetable/releases/tag/v1.9.2",
-  "apkUrl": "https://gitcode.com/baibaijun/kedao-timetable/releases/download/v1.9.2/kedao-timetable-1.9.2-release.apk",
-  "publishedAt": "2026-12-20T23:15:46+08:00"
+  "version": "1.9.3",
+  "tag": "v1.9.3",
+  "name": "课岛 1.9.3",
+  "notes": "### 本次更新\n- 修复「即将到来」日程日期出现单字换行：日期固定为两行「xx月 / xx日」，星期单独一行\n- 包含「所有课程」入口、课程详情与考试时间管理\n- 包含课岛内 APK 下载、每天首次打开检查更新与 GitCode 优先更新源\n- 仓库许可证改为 MITNC-1.0（MIT + NO CLAUDE）",
+  "releaseUrl": "https://gitcode.com/baibaijun/kedao-timetable/releases/tag/v1.9.3",
+  "apkUrl": "https://gitcode.com/baibaijun/kedao-timetable/releases/download/v1.9.3/kedao-timetable-1.9.3-release.apk",
+  "publishedAt": "2026-12-29T23:33:16+08:00"
 }

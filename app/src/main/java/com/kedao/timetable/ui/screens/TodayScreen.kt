@@ -330,9 +330,18 @@ private fun UpcomingEventRow(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                ScheduleLogic.formatMonthDay(event.date),
+                "${event.date.monthValue}月",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                softWrap = false,
+            )
+            Text(
+                "${event.date.dayOfMonth}日",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                softWrap = false,
             )
             Text(
                 ScheduleLogic.weekdayShort(event.date),
